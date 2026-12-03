@@ -278,6 +278,10 @@
           <span>Paris</span>
           <span>✓</span>
         </button>
+        <button type="button" class="playlist-option" data-playlist="mathieu">
+          <span>Mathieu</span>
+          <span></span>
+        </button>
         <button type="button" class="playlist-option" data-playlist="soul">
           <span>Soul R&B</span>
           <span></span>
@@ -1488,12 +1492,17 @@
 
       const playlists = {
         paris: [
-          { name: 'Paris is magic', url: 'audio/Paris_is_magic.mp3' },
-          { name: 'Paris sera toujours Paris', url: 'audio/Paris_sera_toujours_Paris.mp3' },
-          { name: 'Il est cinq heures Paris s\'eveille', url: 'audio/Il_est_cinq_heures_Paris_s_eveille.mp3' },
-          { name: 'Paname rend fou', url: 'audio/Paname_rend_fou.mp3' },
-          { name: 'Paris Tropical', url: 'audio/Paris_Tropical.mp3' },
-          { name: 'Paris', url: 'audio/Paris.mp3' }
+          { name: 'Paris is magic', url: 'audio/paris/Paris_is_magic.mp3' },
+          { name: 'Paris sera toujours Paris', url: 'audio/paris/Paris_sera_toujours_Paris.mp3' },
+          { name: 'Il est cinq heures Paris s\'eveille', url: 'audio/paris/Il_est_cinq_heures_Paris_s_eveille.mp3' },
+          { name: 'Paname rend fou', url: 'audio/paris/Paname_rend_fou.mp3' },
+          { name: 'Paris Tropical', url: 'audio/paris/Paris_Tropical.mp3' },
+          { name: 'Paris', url: 'audio/paris/Paris.mp3' }
+        ],
+        mathieu: [
+          { name: 'Biz 4 Final', url: 'audio/mathieu/biz4final.mp3' },
+          { name: 'CLUB N01', url: 'audio/mathieu/CLUB N01.mp3' },
+          { name: 'Oh What a Day', url: 'audio/mathieu/ohwhataday.mp3' }
         ],
         soul: [
           // Direct FMA CDN MP3 streams from the Soul-RnB genre page (replace or add more direct .mp3 URLs from FMA)
