@@ -1059,6 +1059,9 @@
       let downY = 0;
       let startedOnBackground = false;
       let activePointerId = null;
+      let lastDirX = 0;
+      let lastDirY = 0;
+      let reversals = 0;
 
       window.addEventListener('pointerdown', (e) => {
         if (tapHint && !tapHint.classList.contains('dismissed')) {
@@ -1084,6 +1087,9 @@
         lastPointerX = e.clientX;
         lastPointerY = e.clientY;
         lastPointerTime = performance.now();
+        let lastDirX = 0;
+        let lastDirY = 0;
+        let reversals = 0;
       });
 
       window.addEventListener('pointerup', (e) => {
@@ -1112,22 +1118,40 @@
       });
 
       window.addEventListener('pointermove', (e) => {
-        if (!isPointerDown || e.pointerId !== activePointerId) return;
-        const now = performance.now();
-        const dt = Math.max(8, now - lastPointerTime);
-        const dx = e.clientX - lastPointerX;
-        const dy = e.clientY - lastPointerY;
-        const speed = Math.hypot(dx, dy) / dt;
+          if (!isPointerDown || e.pointerId !== activePointerId) return;
+          const now = performance.now();
+          const dt = Math.max(8, now - lastPointerTime);
+          const dx = e.clientX - lastPointerX;
+          const dy = e.clientY - lastPointerY;
+          const speed = Math.hypot(dx, dy) / dt;
 
-        if (speed > 1.65 && now - lastShakeTrigger > 900) {
-          lastShakeTrigger = now;
-          const strength = Math.min(1.0, (speed - 1.2) / 2.5);
-          resumeOrPlayNextTrack(Math.max(0.65, strength));
-        }
+          // Detect rapid back-and-forth shaking (direction reversals) vs. smooth camera orbiting
+          const dirX = Math.sign(dx);
+          const dirY = Math.sign(dy);
+          if ((dirX !== 0 && dirX !== lastDirX && Math.abs(dx) > 6) ||
+              (dirY !== 0 && dirY !== lastDirY && Math.abs(dy) > 6)) {
+            reversals++;
+            lastDirX = dirX;
+            lastDirY = dirY;
+          }
 
-        lastPointerX = e.clientX;
-        lastPointerY = e.clientY;
-        lastPointerTime = now;
+          if (speed > 1.85 && reversals >= 2 && now - lastShakeTrigger > 900) {
+            lastShakeTrigger = now;
+            reversals = 0;
+            const strength = Math.min(1.0, (speed - 1.2) / 2.5);
+
+            // If music is already playing, ONLY swirl the snow without restarting/skipping!
+            const currentlyPlaying = isDancing && !bgMusic.paused && !bgMusic.ended;
+            if (currentlyPlaying) {
+              swirlSnow(Math.max(0.65, strength));
+            } else {
+              resumeOrPlayNextTrack(Math.max(0.65, strength));
+            }
+          }
+
+          lastPointerX = e.clientX;
+          lastPointerY = e.clientY;
+          lastPointerTime = now;
       });
 
       // ==========================================
@@ -1648,7 +1672,7 @@
           posAttr.needsUpdate = true;
         }
 
-        // Resume or start playback as soon as >50% of snowflakes rise above the top deck
+        // Resume or start playback as soon as 100% of snowflakes rise above the top deck
         if (!playing && highSnowCount >= SNOW_COUNT * 1) {
           const now = performance.now();
           if (now - lastShakeTrigger > 1400) {
@@ -1769,4 +1793,3 @@
     </script>
   </body>
   </html>
-
