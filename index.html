@@ -177,46 +177,20 @@
         display: block;
         filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
       }
+      
       /* Unified crisp golden hover across ALL four buttons */
-      .btn:hover,
-      #jukebox-btn:hover,
-      #jukebox-btn.active:hover {
+      .btn:hover {
         background: rgba(253, 230, 138, 0.24);
         border: 1.5px solid #fde68a;
-        box-shadow: none;
         transform: translateY(-1px);
       }
       .btn:active { transform: translateY(1px); }
-      .btn.active {
-        background: linear-gradient(135deg, #d97706, #b45309);
-        border: 1.5px solid #fde68a;
-        color: #fff;
-        box-shadow: 0 0 15px rgba(245, 158, 11, 0.45);
-      }
-      /* Minimal, low-profile Jukebox button so the icon artwork stands out */
       #jukebox-btn {
         padding: 0 12px;
-        background: rgba(15, 23, 42, 0.25);
-        border: 1.5px solid rgba(253, 230, 138, 0.35);
-        box-shadow: none;
       }
       #jukebox-btn img {
         width: 38px;
         height: 38px;
-        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
-      }
-      #jukebox-btn:hover img {
-        filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.8)) brightness(1.08);
-        transform: scale(1.08);
-      }
-      #jukebox-btn.active {
-        background: rgba(253, 224, 71, 0.14);
-        border: 1.5px solid rgba(253, 224, 71, 0.8);
-        box-shadow: none;
-      }
-      #jukebox-btn.active img {
-        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75)) brightness(1.06);
-        transform: scale(1.04);
       }
     #audio-upload { display: none; }
   </style>
@@ -363,7 +337,7 @@
         userManualZoom = true;
         if (e.ctrlKey) {
           e.preventDefault(); // Prevent browser page zoom on trackpad pinch
-          // Trackpad pinch emits small deltaY values; apply extra responsive dolly scaling
+          e.stopImmediatePropagation(); // Prevent OrbitControls from double-applying damped zoom
           const pinchFactor = Math.exp(e.deltaY * 0.018);
           zoomOffset.subVectors(camera.position, controls.target);
           const newLen = THREE.MathUtils.clamp(
@@ -374,7 +348,7 @@
           zoomOffset.setLength(newLen);
           camera.position.copy(controls.target).add(zoomOffset);
         }
-      }, { passive: false });
+      }, { passive: false, capture: true });
 
 
       window.addEventListener('resize', () => {
@@ -455,21 +429,30 @@
       snowFloor.receiveShadow = true;
       globeGroup.add(snowFloor);
 
-      const glassMat = new THREE.MeshPhysicalMaterial({
-        color: 0xe0f2fe,
-        transparent: true,
-        opacity: 0.16,
-        roughness: 0.05,
-        metalness: 0.05,
-        ior: 1.48,
-        reflectivity: 1.0,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.04,
-        depthWrite: false
-      });
+      const glassMat = isMobile
+        ? new THREE.MeshStandardMaterial({
+            color: 0xe0f2fe,
+            transparent: true,
+            opacity: 0.18,
+            roughness: 0.08,
+            metalness: 0.15,
+            depthWrite: false
+          })
+        : new THREE.MeshPhysicalMaterial({
+            color: 0xe0f2fe,
+            transparent: true,
+            opacity: 0.16,
+            roughness: 0.05,
+            metalness: 0.05,
+            ior: 1.48,
+            reflectivity: 1.0,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.04,
+            depthWrite: false
+          });
 
       const glassSphere = new THREE.Mesh(
-        new THREE.SphereGeometry(GLOBE_RADIUS, isMobile ? 40 : 64, isMobile ? 40 : 64),
+        new THREE.SphereGeometry(GLOBE_RADIUS, isMobile ? 28 : 64, isMobile ? 28 : 64),
         glassMat
       );
       glassSphere.renderOrder = 10;
@@ -611,7 +594,7 @@
       const archHeight = friezeBotY - archBaseY;
       // Tuck arch feet cleanly inside the inner leg chords so nothing pokes out the sides
       const archHalfSpan = getTowerHalfWidth(archBaseY) - getLegThickness(archBaseY) * 0.75;
-      const archSegments = isMobile ? 16 : 22;
+      const archSegments = isMobile ? 12 : 22;
 
       for (let c = 0; c < 4; c++) {
         const rotY = (c * Math.PI) / 2;
@@ -752,7 +735,7 @@
       towerBatcher.add(new THREE.CylinderGeometry(0.007, 0.014, 0.16, 10), bronzeIronMat, [0, sumY + 0.43, 0]);
       towerBatcher.add(new THREE.CylinderGeometry(0.002, 0.006, 0.14, 8), bronzeIronMat, [0, sumY + 0.57, 0]);
 
-      towerBatcher.build(towerGroup, true, true);
+      towerBatcher.build(towerGroup, !isMobile, !isMobile);
 
       // Summit Lighthouse Beacon
       const beacon = new THREE.Mesh(
@@ -763,13 +746,15 @@
       towerGroup.add(beacon);
 
       // Warm Golden Floodlights illuminating the core & underside of the 1st platform
-      const towerGlow = new THREE.PointLight(0xffb703, 4.2, 5.2);
-      towerGlow.position.set(0, 1.05, 0);
+      const towerGlow = new THREE.PointLight(0xffb703, isMobile ? 5.2 : 4.2, 5.5);
+      towerGlow.position.set(0, isMobile ? 0.95 : 1.05, 0);
       towerGroup.add(towerGlow);
 
-      const lowerArchGlow = new THREE.PointLight(0xf59e0b, 2.4, 2.8);
-      lowerArchGlow.position.set(0, 0.35, 0);
-      towerGroup.add(lowerArchGlow);
+      if (!isMobile) {
+        const lowerArchGlow = new THREE.PointLight(0xf59e0b, 2.4, 2.8);
+        lowerArchGlow.position.set(0, 0.35, 0);
+        towerGroup.add(lowerArchGlow);
+      }
 
       const SPARKLE_COUNT = 96;
       const sparkleGeom = new THREE.SphereGeometry(0.013, 6, 6);
@@ -1248,7 +1233,7 @@
       });
 
       // 2. True Straight Parallel Diagonal Mullions (Forming Crisp Diamond Panes)
-      const diamondDivs = isMobile ? 9 : 12;
+      const diamondDivs = isMobile ? 7 : 12;
       const pBase = new THREE.Vector3();
       const pEdge = new THREE.Vector3();
       const pInA = new THREE.Vector3();
@@ -1565,8 +1550,6 @@
         }
       });
 
-      bgMusic.addEventListener('playing', () => { failedAttempts = 0; });
-
       let currentTrackIndex = -1;
       let nextTrackIndex = 0;
       let shuffleBag = [];
@@ -1609,7 +1592,7 @@
           return;
         }
 
-        const isPausedMidSong = bgMusic.paused && !bgMusic.ended && bgMusic.currentTime > 0;
+        const isPausedMidSong = Boolean(bgMusic.src) && bgMusic.paused && !bgMusic.ended && currentTrackIndex !== -1;
         if ((isDancing && !bgMusic.ended) || isPausedMidSong) {
           const current = playlist[currentTrackIndex];
           if (current) {
@@ -1643,7 +1626,12 @@
         }
       }
 
+      let playRequestId = 0;
+
       function playNextTrack(impulse = 1.0) {
+        const reqId = ++playRequestId;
+        autoPlayEnabled = true;
+        audioUnlocked = true;
         phoneImpulseX = 0;
         phoneImpulseZ = 0;
         swirlSnow(impulse);
@@ -1656,6 +1644,7 @@
         nextTrackIndex = drawNextFromBag(currentTrackIndex);
 
         const track = playlist[currentTrackIndex];
+        bgMusic.muted = false;
         bgMusic.src = track.url;
         bgMusic.currentTime = 0;
         bgMusic.volume = 1.0;
@@ -1665,38 +1654,62 @@
 
         updateUploadLabel();
 
-        bgMusic.play().catch(() => {
-          isDancing = false;
-          updateUploadLabel();
+        bgMusic.play().then(() => {
+          if (reqId !== playRequestId || !isDancing) {
+            bgMusic.pause();
+          }
+        }).catch(() => {
+          if (reqId === playRequestId) {
+            isDancing = false;
+            updateUploadLabel();
+          }
         });
       }
       
       function resumeOrPlayNextTrack(impulse = 1.0) {
-        const isPausedMidSong = bgMusic.src && bgMusic.paused && !bgMusic.ended && bgMusic.currentTime > 0;
-        if (isPausedMidSong) {
+        autoPlayEnabled = true;
+        audioUnlocked = true;
+        const hasLoadedTrack = Boolean(bgMusic.src) && !bgMusic.ended && currentTrackIndex !== -1;
+        if (hasLoadedTrack && bgMusic.paused) {
+          const reqId = ++playRequestId;
           phoneImpulseX = 0;
           phoneImpulseZ = 0;
           swirlSnow(impulse);
+          isDancing = true;
+          updateUploadLabel();
+          bgMusic.muted = false;
           bgMusic.play().then(() => {
-            isDancing = true;
-            updateUploadLabel();
+            if (reqId !== playRequestId || !isDancing) {
+              bgMusic.pause();
+            }
           }).catch(() => {
-            isDancing = false;
-            updateUploadLabel();
+            if (reqId === playRequestId) {
+              isDancing = false;
+              updateUploadLabel();
+            }
           });
         } else {
           playNextTrack(impulse);
         }
       }
 
+      const stopBtn = document.getElementById('stop-btn');
+      const jukeboxBtn = document.getElementById('jukebox-btn');
+      let autoPlayEnabled = true;
+
+      bgMusic.addEventListener('playing', () => {
+        failedAttempts = 0;
+      });
+
       bgMusic.addEventListener('ended', () => {
         isDancing = false;
         shakeBurst = 0;
         updateUploadLabel();
 
-        if (jukeboxMode) {
+        // Continuous auto-play stays active across all songs
+        if (autoPlayEnabled) {
           setTimeout(() => {
-            if (jukeboxMode) playNextTrack(1.0);
+            if (autoPlayEnabled && !isDancing) playNextTrack(1.0);
           }, 1200);
         }
       });
@@ -1707,43 +1720,21 @@
 
       shakeBtn.addEventListener('click', () => playNextTrack(1.0));
 
-      const stopBtn = document.getElementById('stop-btn');
-      const jukeboxBtn = document.getElementById('jukebox-btn');
-      let jukeboxMode = false;
-
-      function setJukeboxState(enabled) {
-        jukeboxMode = enabled;
-        jukeboxBtn.classList.toggle('active', jukeboxMode);
-      }
-
-      setJukeboxState(true);
-
+      // Jukebox button strictly controls Play / Pause (cancels any in-flight play request immediately)
       jukeboxBtn.addEventListener('click', () => {
-        if (!jukeboxMode) {
-          setJukeboxState(true);
-          if (bgMusic.src && bgMusic.paused && !bgMusic.ended && bgMusic.currentTime > 0) {
-            swirlSnow(0.75);
-            bgMusic.play().then(() => {
-              isDancing = true;
-              updateUploadLabel();
-            }).catch(() => {
-              isDancing = false;
-              updateUploadLabel();
-            });
-          } else if (!isDancing || bgMusic.paused || bgMusic.ended) {
-            playNextTrack(1.0);
-          }
+        if (!isDancing) {
+          resumeOrPlayNextTrack(0.85);
         } else {
-          setJukeboxState(false);
-          bgMusic.pause();
+          playRequestId++;
           isDancing = false;
+          bgMusic.pause();
           shakeBurst = 0;
           updateUploadLabel();
         }
       });
 
       stopBtn.addEventListener('click', () => {
-        setJukeboxState(false);
+        autoPlayEnabled = false;
         bgMusic.pause();
         isDancing = false;
         shakeBurst = 0;
@@ -2229,8 +2220,15 @@
       let isSpinning = false;
       let nextSpinTimer = 4.5;
 
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          clock.getDelta(); // Discard accumulated background time so animations don't jump
+        }
+      });
+
       function animate() {
         requestAnimationFrame(animate);
+        if (document.hidden) return;
         const dt = Math.min(clock.getDelta(), 0.05);
         const elapsed = clock.getElapsedTime();
 
@@ -2308,7 +2306,12 @@
             const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
             globeGroup.rotation.y = BASE_ROT_Y - ease * Math.PI * 2;
           } else {
-            globeGroup.rotation.y = BASE_ROT_Y;
+            // Smoothly ease Y-rotation back to BASE_ROT_Y instead of snapping
+            const angleDiff = Math.atan2(
+              Math.sin(BASE_ROT_Y - globeGroup.rotation.y),
+              Math.cos(BASE_ROT_Y - globeGroup.rotation.y)
+            );
+            globeGroup.rotation.y += angleDiff * Math.min(1, dt * 8);
           }
         }
 
@@ -2355,11 +2358,11 @@
 
           anySnowFalling = true;
 
-          // X/Z slosh + vortex swirl proportional to SNOW_SLOSH_SPEED (only while paused)
+          // Negate X/Z impulses & drift to match globeGroup's 180° Y-rotation
           if (hasPhoneMotion) {
-            const liftFactor = 0.85 + (i % 5) * 0.08; // Tighter spread so all 100% of flakes reach the second deck together
-            v.vx += phoneImpulseX * SNOW_SLOSH_SPEED * liftFactor * dt;
-            v.vz += phoneImpulseZ * SNOW_SLOSH_SPEED * liftFactor * dt;
+            const liftFactor = 0.85 + (i % 5) * 0.08;
+            v.vx += -phoneImpulseX * SNOW_SLOSH_SPEED * liftFactor * dt;
+            v.vz += -phoneImpulseZ * SNOW_SLOSH_SPEED * liftFactor * dt;
 
             const lateral = Math.hypot(phoneImpulseX, phoneImpulseZ);
             if (lateral > 0.18) {
@@ -2371,8 +2374,8 @@
 
           // Continuous X/Z downhill pull only while airborne (above y = MIN_Y + 0.04)
           if (hasStaticTilt && y > MIN_Y + 0.04) {
-            v.vx += gravityDriftX * (SNOW_SLOSH_SPEED * 0.18) * dt;
-            v.vz += gravityDriftZ * (SNOW_SLOSH_SPEED * 0.18) * dt;
+            v.vx += -gravityDriftX * (SNOW_SLOSH_SPEED * 0.18) * dt;
+            v.vz += -gravityDriftZ * (SNOW_SLOSH_SPEED * 0.18) * dt;
           }
 
           if (shakeBurst > 0.02) {
@@ -2452,8 +2455,8 @@
           posAttr.needsUpdate = true;
         }
 
-        // Resume or start playback as soon as 100% of snowflakes rise above the top deck
-        if (!playing && highSnowCount >= SNOW_COUNT * 1) {
+        // Resume or start playback ONLY when actively shaking the phone (hasPhoneMotion)
+        if (!playing && hasPhoneMotion && highSnowCount >= SNOW_COUNT * 1) {
           const now = performance.now();
           if (now - lastShakeTrigger > 1400) {
             lastShakeTrigger = now;
