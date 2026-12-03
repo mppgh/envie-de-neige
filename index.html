@@ -251,9 +251,11 @@
   </div>
 
   <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+      import * as THREE from 'three';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+      import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+      import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+      import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 
     const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
 
@@ -876,10 +878,7 @@
         }
       }
 
-      addHaussmannBuilding(-1.24, 0.14, 0.26, 0.28, 0.20, 1.55);
-      addHaussmannBuilding(1.24, 0.14, 0.26, 0.28, 0.20, -1.55);
-      addHaussmannBuilding(-0.18, 1.24, 0.26, 0.27, 0.20, 3.00);
-      addHaussmannBuilding(0.18, 1.24, 0.26, 0.27, 0.20, -3.00);
+      addHaussmannBuilding(0.08, 1.25, 0.26, 0.27, 0.20, 3.12);
 
       const lampPostMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.8 });
       const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
@@ -893,7 +892,6 @@
       addStreetlamp(0.26, 0.52);
       addStreetlamp(-0.26, -0.52);
       addStreetlamp(0.26, -0.52);
-      addStreetlamp(-0.68, 0.22);
       addStreetlamp(0.68, 0.22);
 
       function addWinterTree(x, z, scale = 1) {
@@ -902,64 +900,34 @@
         sceneBatcher.add(new THREE.DodecahedronGeometry(0.095 * scale, 1), snowMat, [x + 0.05 * scale, GROUND_Y + 0.38 * scale, z + 0.02 * scale]);
       }
 
-      addWinterTree(-1.28, -0.05, 0.90);
-      addWinterTree(1.28, -0.05, 0.90);
       addWinterTree(-0.42, -1.24, 0.90);
       addWinterTree(0.42, -1.24, 0.90);
       
       // ==========================================
-      // ARC DE TRIOMPHE (VIEWER'S LEFT: +X, -Z) - SCALED UP
+      // ARC DE TRIOMPHE (VIEWER'S LEFT: +X, -Z) - FULL VAULTED & SCULPTED MODEL
       // ==========================================
       function addArcDeTriomphe(x, z, rotY) {
         const mRot = new THREE.Matrix4().makeRotationY(rotY);
         const origin = new THREE.Vector3(x, GROUND_Y, z);
-        function addPart(geom, mat, lx, ly, lz) {
-          const g = geom.index ? geom.toNonIndexed() : geom.clone();
-          if (g.attributes.uv) g.deleteAttribute('uv');
-          const pos = new THREE.Vector3(lx, ly, lz).applyMatrix4(mRot).add(origin);
-          const quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rotY, 0));
-          g.applyMatrix4(new THREE.Matrix4().compose(pos, quat, new THREE.Vector3(1, 1, 1)));
-          sceneBatcher.add(g, mat);
-        }
-        // Left & right massive piers (taller & wider)
-        addPart(new THREE.BoxGeometry(0.18, 0.48, 0.30), stoneMat, -0.19, 0.24, 0);
-        addPart(new THREE.BoxGeometry(0.18, 0.48, 0.30), stoneMat, 0.19, 0.24, 0);
-        // Upper entablature, cornice & attic
-        addPart(new THREE.BoxGeometry(0.58, 0.15, 0.31), stoneMat, 0, 0.54, 0);
-        addPart(new THREE.BoxGeometry(0.62, 0.032, 0.34), corniceMat, 0, 0.47, 0);
-        addPart(new THREE.BoxGeometry(0.64, 0.036, 0.35), corniceMat, 0, 0.62, 0);
-        addPart(new THREE.BoxGeometry(0.56, 0.10, 0.30), stoneMat, 0, 0.68, 0);
-        addPart(new THREE.BoxGeometry(0.60, 0.028, 0.32), snowMat, 0, 0.74, 0);
-        // Warm inner arch glow
-        addPart(new THREE.BoxGeometry(0.20, 0.40, 0.22), windowGlowMat, 0, 0.20, 0);
-      }
-      addArcDeTriomphe(1.06, -0.50, -0.55);
 
-      // ==========================================
-      // SACRÉ-CŒUR BASILICA (BACK-RIGHT: -X, +Z) - PURE IVORY WHITE & INSIDE DOME
-      // ==========================================
-      const sacreStoneMat = new THREE.MeshStandardMaterial({
-        color: 0xf8fafc,
-        emissive: 0xcbd5e1,
-        emissiveIntensity: 0.16,
-        roughness: 0.48
-      });
-      const sacreTrimMat = new THREE.MeshStandardMaterial({
-        color: 0xe2e8f0,
-        emissive: 0x94a3b8,
-        emissiveIntensity: 0.10,
-        roughness: 0.42
-      });
-      const sacreDomeMat = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        emissive: 0xe2e8f0,
-        emissiveIntensity: 0.22,
-        roughness: 0.30
-      });
-
-      function addSacreCoeur(x, z, rotY) {
-        const mRot = new THREE.Matrix4().makeRotationY(rotY);
-        const origin = new THREE.Vector3(x, GROUND_Y, z);
+        const arcStoneMat = new THREE.MeshStandardMaterial({
+          color: 0xf8fafc,
+          emissive: 0xe2e8f0,
+          emissiveIntensity: 0.16,
+          roughness: 0.50
+        });
+        const arcTrimMat = new THREE.MeshStandardMaterial({
+          color: 0xe2e8f0,
+          emissive: 0xcbd5e1,
+          emissiveIntensity: 0.12,
+          roughness: 0.44
+        });
+        const arcReliefMat = new THREE.MeshStandardMaterial({
+          color: 0xcbd5e1,
+          emissive: 0x94a3b8,
+          emissiveIntensity: 0.10,
+          roughness: 0.55
+        });
 
         function addPart(geom, mat, lx, ly, lz, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
           const g = geom.index ? geom.toNonIndexed() : geom.clone();
@@ -970,74 +938,288 @@
           sceneBatcher.add(g, mat);
         }
 
-        // 1. Compact Base Plinth & Cross-Shaped Nave (fits cleanly inside snow rim)
-        addPart(new THREE.BoxGeometry(0.54, 0.036, 0.48), sacreTrimMat, 0, 0.018, 0);
-        addPart(new THREE.BoxGeometry(0.48, 0.35, 0.42), sacreStoneMat, 0, 0.21, 0.01);
-        addPart(new THREE.BoxGeometry(0.55, 0.31, 0.21), sacreStoneMat, 0, 0.19, 0.01);
+        // Dimensions (total height ~0.78, width ~0.60, depth ~0.34)
+        const totalW = 0.58;
+        const totalD = 0.32;
+        const archHalfW = 0.105; // Main central passage half-width
+        const pierW = (totalW - archHalfW * 2) / 2; // 0.185 per pier
+        const pierCenterX = archHalfW + pierW / 2; // 0.1975
+        const springY = 0.31; // Height where main semicircle arch springs
+        const archCrownY = springY + archHalfW; // 0.415
 
-        // Travertine cornice & snow roof cap
-        addPart(new THREE.BoxGeometry(0.51, 0.024, 0.45), sacreTrimMat, 0, 0.395, 0.01);
-        addPart(new THREE.BoxGeometry(0.47, 0.016, 0.41), snowMat, 0, 0.415, 0.01);
-
-        // 2. Front Projecting Portico with Triple Arched Entrances (faces center/front)
-        addPart(new THREE.BoxGeometry(0.36, 0.33, 0.10), sacreStoneMat, 0, 0.20, -0.21);
-        addPart(new THREE.BoxGeometry(0.39, 0.024, 0.12), sacreTrimMat, 0, 0.375, -0.21);
-        addPart(new THREE.CylinderGeometry(0.01, 0.19, 0.10, 3), sacreTrimMat, 0, 0.42, -0.21, 0, 0, 0, 1, 0.5, 0.6);
-
-        for (const px of new Array(-0.10, 0, 0.10)) {
-          addPart(new THREE.PlaneGeometry(0.058, 0.16), windowGlowMat, px, 0.115, -0.263);
-          addPart(new THREE.CircleGeometry(0.029, 12), windowGlowMat, px, 0.195, -0.263);
-        }
-        for (const colX of new Array(-0.15, -0.05, 0.05, 0.15)) {
-          addPart(new THREE.CylinderGeometry(0.010, 0.012, 0.31, 8), sacreTrimMat, colX, 0.19, -0.262);
-        }
-
-        // Upper facade arcade gallery
-        addPart(new THREE.CircleGeometry(0.036, 14), windowGlowMat, 0, 0.30, -0.263);
-        for (const gx of new Array(-0.12, -0.06, 0.06, 0.12)) {
-          addPart(new THREE.PlaneGeometry(0.028, 0.058), windowGlowMat, gx, 0.30, -0.263);
-        }
-
-        // 3. Central Colonnaded Drum, Elongated Dome & Lantern (no rings)
-        addPart(new THREE.CylinderGeometry(0.132, 0.142, 0.055, 18), sacreTrimMat, 0, 0.44, 0.01);
-        addPart(new THREE.CylinderGeometry(0.122, 0.128, 0.17, 18), sacreStoneMat, 0, 0.55, 0.01);
-        for (let a = 0; a < 10; a++) {
-          const ang = (a / 10) * Math.PI * 2;
-          addPart(new THREE.CylinderGeometry(0.007, 0.008, 0.16, 6), sacreTrimMat, Math.cos(ang) * 0.128, 0.55, 0.01 + Math.sin(ang) * 0.128);
-        }
-        addPart(new THREE.SphereGeometry(0.126, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), sacreDomeMat, 0, 0.635, 0.01, 0, 0, 0, 1, 1.62, 1);
-        addPart(new THREE.CylinderGeometry(0.028, 0.032, 0.065, 10), sacreStoneMat, 0, 0.86, 0.01);
-        addPart(new THREE.SphereGeometry(0.030, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), sacreDomeMat, 0, 0.892, 0.01, 0, 0, 0, 1, 1.4, 1);
-        addPart(new THREE.CylinderGeometry(0.005, 0.012, 0.08, 8), brassMat, 0, 0.97, 0.01);
-
-        // 4. Two Flanking Front Domes (no rings)
+        // 1. Stepped Base Plinths under Left & Right Piers (open central passageway)
         for (const side of new Array(-1, 1)) {
-          const fx = side * 0.165;
-          addPart(new THREE.CylinderGeometry(0.060, 0.066, 0.13, 14), sacreStoneMat, fx, 0.47, -0.09);
-          addPart(new THREE.SphereGeometry(0.062, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), sacreDomeMat, fx, 0.535, -0.09, 0, 0, 0, 1, 1.5, 1);
-          addPart(new THREE.CylinderGeometry(0.014, 0.018, 0.04, 8), sacreStoneMat, fx, 0.64, -0.09);
-          addPart(new THREE.CylinderGeometry(0.004, 0.010, 0.055, 6), brassMat, fx, 0.685, -0.09);
+          const px = side * pierCenterX;
+          addPart(new THREE.BoxGeometry(pierW + 0.036, 0.024, totalD + 0.036), arcTrimMat, px, 0.012, 0);
+          addPart(new THREE.BoxGeometry(pierW + 0.020, 0.028, totalD + 0.020), arcStoneMat, px, 0.038, 0);
+
+          // Pier split front/back around the transverse side arch (opening width = 0.095, height = 0.24)
+          const sideLegD = (totalD - 0.095) / 2; // 0.1125
+          const sideLegZ = 0.095 / 2 + sideLegD / 2; // 0.10375
+          for (const zSign of new Array(-1, 1)) {
+            addPart(new THREE.BoxGeometry(pierW, 0.24, sideLegD), arcStoneMat, px, 0.172, zSign * sideLegZ);
+          }
+          // Upper pier masonry above the transverse side arch (y = 0.292 to springY = 0.31, plus up to 0.44)
+          addPart(new THREE.BoxGeometry(pierW, 0.15, totalD), arcStoneMat, px, 0.365, 0);
+
+          // Clean semicircular arch header & spandrel over the transverse side passage (±X)
+          const sideArchShape = new THREE.Shape();
+          const rSide = 0.0475;
+          const archHeadTop = 0.062;
+          sideArchShape.moveTo(-rSide, 0);
+          sideArchShape.absarc(0, 0, rSide, Math.PI, 0, true);
+          sideArchShape.lineTo(rSide, archHeadTop);
+          sideArchShape.lineTo(-rSide, archHeadTop);
+          sideArchShape.closePath();
+
+          const sideArchGeom = new THREE.ExtrudeGeometry(sideArchShape, { depth: pierW, bevelEnabled: false });
+          sideArchGeom.rotateY(Math.PI / 2); // Align extrusion along X (pier width)
+          sideArchGeom.translate(-pierW / 2, 0, 0); // Center on pier X
+          addPart(sideArchGeom, arcStoneMat, px, 0.24, 0);
+
+
+          // Impost molding band at arch springing level
+          addPart(new THREE.BoxGeometry(pierW + 0.024, 0.018, totalD + 0.024), arcTrimMat, px, springY, 0);
+
+          // 2. Monumental High-Relief Sculptural Panels on Front & Back Pier Faces (La Marseillaise, etc.)
+          for (const fSign of new Array(-1, 1)) {
+            const fz = fSign * (totalD / 2 + 0.008);
+            // Outer molded relief frame
+            addPart(new THREE.BoxGeometry(pierW * 0.76, 0.18, 0.012), arcTrimMat, px, 0.185, fz);
+            // Sculpted relief cluster inside frame
+            addPart(new THREE.BoxGeometry(pierW * 0.54, 0.145, 0.018), arcReliefMat, px, 0.182, fz + fSign * 0.004);
+            // Upper rectangular relief tablet above the main statues
+            addPart(new THREE.BoxGeometry(pierW * 0.76, 0.072, 0.014), arcReliefMat, px, 0.37, fz);
+          }
         }
 
-        // 5. Rear Bell Tower (Campanile) tucked neatly inside the glass curvature
-        addPart(new THREE.BoxGeometry(0.115, 0.62, 0.115), sacreStoneMat, 0, 0.31, 0.20);
-        addPart(new THREE.BoxGeometry(0.132, 0.022, 0.132), sacreTrimMat, 0, 0.62, 0.20);
-        addPart(new THREE.CylinderGeometry(0.046, 0.052, 0.09, 12), sacreStoneMat, 0, 0.675, 0.20);
-        addPart(new THREE.SphereGeometry(0.048, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), sacreDomeMat, 0, 0.72, 0.20, 0, 0, 0, 1, 1.45, 1);
-        addPart(new THREE.CylinderGeometry(0.004, 0.010, 0.06, 6), brassMat, 0, 0.81, 0.20);
+        // 3. True Semicircular Main Barrel Vault & Spandrel Masonry (y = springY to 0.44)
+        const vaultSegs = 14;
+        for (let s = 0; s < vaultSegs; s++) {
+          const a0 = (s / vaultSegs) * Math.PI;
+          const a1 = ((s + 1) / vaultSegs) * Math.PI;
+          const aMid = (a0 + a1) * 0.5;
+
+          // Vault stone ring (voussoirs)
+          const rArch = archHalfW + 0.012;
+          const vx = Math.cos(aMid) * rArch;
+          const vy = springY + Math.sin(aMid) * rArch;
+          addPart(new THREE.BoxGeometry(0.028, 0.026, totalD + 0.016), arcTrimMat, vx, vy, 0, 0, 0, aMid - Math.PI / 2);
+
+          // Spandrel infill block from arch extrados up to the entablature soffit (y = 0.445)
+          const spandrelBot = springY + Math.sin(aMid) * (archHalfW + 0.018);
+          const spandrelTop = 0.445;
+          const spandrelH = Math.max(0.012, spandrelTop - spandrelBot);
+          addPart(new THREE.BoxGeometry(0.032, spandrelH, totalD), arcStoneMat, Math.cos(aMid) * (archHalfW + 0.012), spandrelBot + spandrelH / 2, 0);
+        }
+
+        // 4. Lower Cornice, Continuous Battle Frieze & Bracketed Main Cornice
+        // Architrave & lower molding
+        addPart(new THREE.BoxGeometry(totalW + 0.026, 0.022, totalD + 0.026), arcTrimMat, 0, 0.45, 0);
+        // Sculpted battle frieze band wrapping all 4 sides
+        addPart(new THREE.BoxGeometry(totalW + 0.014, 0.056, totalD + 0.014), arcReliefMat, 0, 0.488, 0);
+        // Deep overhanging main cornice
+        addPart(new THREE.BoxGeometry(totalW + 0.056, 0.028, totalD + 0.056), arcTrimMat, 0, 0.528, 0);
+        // Rhythmic cornice brackets (modillions) along front & back
+        for (let b = -6; b <= 6; b++) {
+          for (const fSign of new Array(-1, 1)) {
+            addPart(new THREE.BoxGeometry(0.014, 0.016, 0.018), arcTrimMat, b * 0.042, 0.512, fSign * (totalD / 2 + 0.016));
+          }
+        }
+
+        // 5. Tall Attic Story with Circular Shield Medallions & Stepped Crown
+        addPart(new THREE.BoxGeometry(totalW + 0.014, 0.135, totalD + 0.014), arcStoneMat, 0, 0.608, 0);
+
+        // Rectangular attic pilasters & circular shield medallions around all 4 faces (matches reference!)
+        for (let m = -4; m <= 4; m++) {
+          const mx = m * 0.058;
+          for (const fSign of new Array(-1, 1)) {
+            const fz = fSign * (totalD / 2 + 0.010);
+            // Vertical pilaster divider
+            addPart(new THREE.BoxGeometry(0.010, 0.115, 0.010), arcTrimMat, mx + 0.029, 0.608, fz);
+            // Circular sculpted shield medallion
+            addPart(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 12), arcReliefMat, mx, 0.608, fz, Math.PI / 2, 0, 0);
+          }
+        }
+        // Side face medallions (±X)
+        for (let ms = -2; ms <= 2; ms++) {
+          const mz = ms * 0.056;
+          for (const sSign of new Array(-1, 1)) {
+            const sx = sSign * (totalW / 2 + 0.010);
+            addPart(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 12), arcReliefMat, sx, 0.608, mz, 0, 0, Math.PI / 2);
+          }
+        }
+
+        // Upper attic cornice, stepped crown & snow roof terrace
+        addPart(new THREE.BoxGeometry(totalW + 0.044, 0.024, totalD + 0.044), arcTrimMat, 0, 0.686, 0);
+        addPart(new THREE.BoxGeometry(totalW - 0.04, 0.036, totalD - 0.04), arcStoneMat, 0, 0.715, 0);
+        addPart(new THREE.BoxGeometry(totalW - 0.03, 0.014, totalD - 0.03), snowMat, 0, 0.738, 0);
+
+        // 6. Tomb of the Unknown Soldier & Glowing Eternal Flame beneath the center vault
+        addPart(new THREE.BoxGeometry(0.08, 0.012, 0.05), arcTrimMat, 0, 0.006, 0);
+        addPart(new THREE.ConeGeometry(0.016, 0.038, 8), windowGlowMat, 0, 0.028, 0);
       }
 
-      addSacreCoeur(-0.68, 0.66, 0.55);
+      addArcDeTriomphe(1.00, -0.46, -0.55);
 
       // ==========================================
-      // LOUVRE GLASS PYRAMID (VIEWER'S RIGHT: -X, -Z) - ROTATED TO FIT INSIDE DOME
+      // SACRÉ-CŒUR BASILICA (BACK-RIGHT: -X, +Z) - FULL 5-DOME & CAMPANILE MODEL
       // ==========================================
-      const pyrX = -0.76, pyrZ = -0.34;
-      const pyrSize = 0.88, pyrHeight = 0.72;
+      const sacreStoneMat = new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        emissive: 0xcbd5e1,
+        emissiveIntensity: 0.14,
+        roughness: 0.46
+      });
+      const sacreTrimMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        emissive: 0x94a3b8,
+        emissiveIntensity: 0.08,
+        roughness: 0.40
+      });
+      const sacreDomeMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xe2e8f0,
+        emissiveIntensity: 0.22,
+        roughness: 0.28
+      });
+      const sacreRecessMat = new THREE.MeshStandardMaterial({
+        color: 0x94a3b8,
+        roughness: 0.65
+      });
+
+      function addSacreCoeur(x, z, rotY, sc = 1.18) {
+        const mRot = new THREE.Matrix4().makeRotationY(rotY);
+        const origin = new THREE.Vector3(x, GROUND_Y, z);
+
+        function addPart(geom, mat, lx, ly, lz, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+          const g = geom.index ? geom.toNonIndexed() : geom.clone();
+          if (g.attributes.uv) g.deleteAttribute('uv');
+          const pos = new THREE.Vector3(lx * sc, ly * sc, lz * sc).applyMatrix4(mRot).add(origin);
+          const quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, rotY + ry, rz));
+          g.applyMatrix4(new THREE.Matrix4().compose(pos, quat, new THREE.Vector3(sx * sc, sy * sc, sz * sc)));
+          sceneBatcher.add(g, mat);
+        }
+
+        function createGable(width, height, length) {
+          const shape = new THREE.Shape();
+          shape.moveTo(-width / 2, 0);
+          shape.lineTo(width / 2, 0);
+          shape.lineTo(0, height);
+          shape.closePath();
+          const geom = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
+          geom.translate(0, 0, -length / 2);
+          return geom;
+        }
+
+        // Helper for each Romano-Byzantine dome + windowed drum + lantern spire
+        function addByzantineDome(dx, baseY, dz, radius, drumH, domeStretchY, spireH) {
+          // Drum base cornice
+          addPart(new THREE.CylinderGeometry(radius * 1.06, radius * 1.08, 0.022, 16), sacreTrimMat, dx, baseY + 0.011, dz);
+          // Cylindrical drum
+          addPart(new THREE.CylinderGeometry(radius * 0.96, radius, drumH, 16), sacreStoneMat, dx, baseY + 0.022 + drumH / 2, dz);
+          // Dark recessed vertical lancet windows around drum
+          const winCount = radius > 0.08 ? 12 : 8;
+          for (let w = 0; w < winCount; w++) {
+            const ang = (w / winCount) * Math.PI * 2;
+            const wx = dx + Math.cos(ang) * (radius * 0.985);
+            const wz = dz + Math.sin(ang) * (radius * 0.985);
+            addPart(new THREE.BoxGeometry(0.010, drumH * 0.56, 0.010), sacreRecessMat, wx, baseY + 0.022 + drumH * 0.52, wz, 0, -ang, 0);
+          }
+          // Upper drum cornice
+          const domeBaseY = baseY + 0.022 + drumH;
+          addPart(new THREE.CylinderGeometry(radius * 1.05, radius * 1.03, 0.02, 16), sacreTrimMat, dx, domeBaseY + 0.01, dz);
+          // Elongated ovoid white dome
+          addPart(new THREE.SphereGeometry(radius * 0.99, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), sacreDomeMat, dx, domeBaseY + 0.018, dz, 0, 0, 0, 1, domeStretchY, 1);
+          // Tiered lantern cupola + slender finial
+          const lanternY = domeBaseY + 0.018 + radius * 0.99 * domeStretchY;
+          addPart(new THREE.CylinderGeometry(radius * 0.22, radius * 0.26, spireH * 0.45, 10), sacreStoneMat, dx, lanternY + spireH * 0.20, dz);
+          addPart(new THREE.SphereGeometry(radius * 0.24, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), sacreDomeMat, dx, lanternY + spireH * 0.42, dz, 0, 0, 0, 1, 1.4, 1);
+          addPart(new THREE.CylinderGeometry(0.003, 0.008, spireH * 0.55, 6), sacreTrimMat, dx, lanternY + spireH * 0.72, dz);
+        }
+
+        // 1. Stepped Base Plinth & Main Cross-Shaped Basilica Body
+        addPart(new THREE.BoxGeometry(0.46, 0.028, 0.56), sacreTrimMat, 0, 0.014, 0.02);
+        // Main nave (elongated front-to-back along local Z)
+        addPart(new THREE.BoxGeometry(0.32, 0.34, 0.48), sacreStoneMat, 0, 0.198, 0.02);
+        addPart(createGable(0.33, 0.09, 0.48), sacreTrimMat, 0, 0.368, 0.02);
+        // Transept cross-wings with pitched gable ends
+        addPart(new THREE.BoxGeometry(0.46, 0.31, 0.22), sacreStoneMat, 0, 0.183, 0.04);
+        addPart(createGable(0.23, 0.075, 0.46), sacreTrimMat, 0, 0.338, 0.04, 0, Math.PI / 2, 0);
+
+        // Stepped Semicircular Rear Apse (+Z)
+        addPart(new THREE.CylinderGeometry(0.155, 0.162, 0.26, 14, 1, false, -Math.PI / 2, Math.PI), sacreStoneMat, 0, 0.158, 0.26);
+        addPart(new THREE.CylinderGeometry(0.115, 0.122, 0.33, 14, 1, false, -Math.PI / 2, Math.PI), sacreTrimMat, 0, 0.193, 0.26);
+
+        // 2. Front Stepped Staircase, Triple-Arch Portico & Corner Facade Turrets (-Z faces front)
+        // Grand entrance steps
+        addPart(new THREE.BoxGeometry(0.24, 0.016, 0.09), sacreTrimMat, 0, 0.008, -0.34);
+        addPart(new THREE.BoxGeometry(0.22, 0.028, 0.06), sacreStoneMat, 0, 0.014, -0.315);
+
+        // Projecting flat-roofed triple-arch porch
+        addPart(new THREE.BoxGeometry(0.26, 0.19, 0.085), sacreStoneMat, 0, 0.123, -0.26);
+        addPart(new THREE.BoxGeometry(0.28, 0.022, 0.10), sacreTrimMat, 0, 0.225, -0.26);
+        // Three recessed arch openings & double front pillars
+        for (const px of new Array(-0.078, 0, 0.078)) {
+          addPart(new THREE.BoxGeometry(0.046, 0.13, 0.016), sacreRecessMat, px, 0.095, -0.30);
+          addPart(new THREE.CircleGeometry(0.023, 10), windowGlowMat, px, 0.16, -0.309, 0, Math.PI, 0);
+        }
+        for (const colX of new Array(-0.115, -0.04, 0.04, 0.115)) {
+          addPart(new THREE.CylinderGeometry(0.008, 0.010, 0.19, 8), sacreTrimMat, colX, 0.123, -0.304);
+        }
+
+        // Upper facade relief & flanking slender corner turrets (like the reference image)
+        addPart(new THREE.BoxGeometry(0.045, 0.075, 0.012), sacreRecessMat, 0, 0.30, -0.222);
+        for (const side of new Array(-1, 1)) {
+          const tx = side * 0.155;
+          addPart(new THREE.BoxGeometry(0.036, 0.40, 0.036), sacreTrimMat, tx, 0.228, -0.225);
+          addPart(new THREE.SphereGeometry(0.020, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), sacreDomeMat, tx, 0.428, -0.225, 0, 0, 0, 1, 1.5, 1);
+          addPart(new THREE.CylinderGeometry(0.002, 0.005, 0.04, 6), sacreTrimMat, tx, 0.47, -0.225);
+        }
+
+        // 3. Grand Central Dome with Tall Double-Tier Drum (height ~1.06)
+        addPart(new THREE.CylinderGeometry(0.122, 0.128, 0.09, 16), sacreStoneMat, 0, 0.41, 0.03);
+        addByzantineDome(0, 0.455, 0.03, 0.112, 0.14, 1.58, 0.16);
+
+        // 4. Four Surrounding Satellite Domes (Quincunx layout matching the reference model)
+        // Two front flanking domes
+        addByzantineDome(-0.125, 0.368, -0.10, 0.052, 0.085, 1.48, 0.09);
+        addByzantineDome(0.125, 0.368, -0.10, 0.052, 0.085, 1.48, 0.09);
+        // Two transept/rear flanking domes
+        addByzantineDome(-0.145, 0.34, 0.12, 0.048, 0.08, 1.48, 0.085);
+        addByzantineDome(0.145, 0.34, 0.12, 0.048, 0.08, 1.48, 0.085);
+
+        // 5. Tall Square Rear Campanile Bell Tower (right-rear of apse, matching the reference silhouette)
+        const campX = -0.115, campZ = 0.27;
+        addPart(new THREE.BoxGeometry(0.105, 0.68, 0.105), sacreStoneMat, campX, 0.368, campZ);
+        // Vertical recessed Gothic/Romanesque panels on campanile faces
+        addPart(new THREE.BoxGeometry(0.052, 0.42, 0.110), sacreRecessMat, campX, 0.39, campZ);
+        addPart(new THREE.BoxGeometry(0.110, 0.42, 0.052), sacreRecessMat, campX, 0.39, campZ);
+        // Upper belfry cornice, drum, pyramidal-ovoid cap & tall spire (height ~1.04)
+        addPart(new THREE.BoxGeometry(0.122, 0.024, 0.122), sacreTrimMat, campX, 0.71, campZ);
+        addPart(new THREE.CylinderGeometry(0.044, 0.050, 0.065, 12), sacreStoneMat, campX, 0.755, campZ);
+        addPart(new THREE.ConeGeometry(0.048, 0.14, 12), sacreDomeMat, campX, 0.858, campZ);
+        addPart(new THREE.CylinderGeometry(0.012, 0.016, 0.045, 8), sacreStoneMat, campX, 0.945, campZ);
+        addPart(new THREE.CylinderGeometry(0.002, 0.007, 0.065, 6), sacreTrimMat, campX, 0.995, campZ);
+      }
+
+      addSacreCoeur(-0.74, 0.72, 0.56, 1.18);
+
+      // ==========================================
+      // LOUVRE GLASS PYRAMID (VIEWER'S RIGHT: -X, -Z) - TRUE STRAIGHT DIAMOND GRID
+      // ==========================================
+      const pyrX = -0.96, pyrZ = -0.16;
+      const pyrSize = 0.64, pyrHeight = 0.50;
       const pyrHalf = pyrSize * 0.5;
-      const pyrRotY = Math.PI / 4; // Align flat edge tangent to the circular glass rim
-      const pyrApex = new THREE.Vector3(pyrX, GROUND_Y + pyrHeight, pyrZ);
+      const pyrBaseY = GROUND_Y + 0.014;
+      const pyrRotY = 0.25;
+      const pyrApex = new THREE.Vector3(pyrX, pyrBaseY + pyrHeight, pyrZ);
 
+      // 1. Clean Stone Plinth (clear of Eiffel Tower piers)
+      const plinthMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.72 });
+      sceneBatcher.add(new THREE.BoxGeometry(pyrSize + 0.05, 0.014, pyrSize + 0.05), plinthMat, [pyrX, GROUND_Y + 0.007, pyrZ], [0, pyrRotY, 0]);
+
+      // Compute rotated pyramid base corners
       const pyrCorners = new Array(4);
       const localOffsets = new Array(
         new Array(-pyrHalf, -pyrHalf),
@@ -1050,41 +1232,115 @@
         const lz = localOffsets[i][1];
         const rx = lx * Math.cos(pyrRotY) - lz * Math.sin(pyrRotY);
         const rz = lx * Math.sin(pyrRotY) + lz * Math.cos(pyrRotY);
-        pyrCorners[i] = new THREE.Vector3(pyrX + rx, GROUND_Y + 0.005, pyrZ + rz);
+        pyrCorners[i] = new THREE.Vector3(pyrX + rx, pyrBaseY, pyrZ + rz);
       }
 
-      // Bold golden lattice struts
+      const darkExteriorFrameMat = new THREE.MeshStandardMaterial({
+        color: 0x1c1917,
+        roughness: 0.35,
+        metalness: 0.75
+      });
+      const brightGoldTrussMat = new THREE.MeshStandardMaterial({
+        color: 0xfffbeb,
+        emissive: 0xf59e0b,
+        emissiveIntensity: 0.95,
+        roughness: 0.25
+      });
+
+      // 2. True Straight Parallel Diagonal Mullions (Forming Crisp Diamond Panes)
+      const diamondDivs = isMobile ? 9 : 12;
+      const pBase = new THREE.Vector3();
+      const pEdge = new THREE.Vector3();
+      const pInA = new THREE.Vector3();
+      const pInB = new THREE.Vector3();
+      const pInC = new THREE.Vector3();
+      const pInD = new THREE.Vector3();
+
       for (let i = 0; i < 4; i++) {
-        sceneBatcher.addStrut(pyrCorners[i], pyrApex, 0.0085, 0.0085, brassMat);
-        sceneBatcher.addStrut(pyrCorners[i], pyrCorners[(i + 1) % 4], 0.0085, 0.0085, brassMat);
-        const tiersFrac = new Array(0.2, 0.4, 0.6, 0.8);
-        for (const frac of tiersFrac) {
-          const pA = new THREE.Vector3().lerpVectors(pyrCorners[i], pyrApex, frac);
-          const pB = new THREE.Vector3().lerpVectors(pyrCorners[(i + 1) % 4], pyrApex, frac);
-          sceneBatcher.addStrut(pA, pB, 0.0042, 0.0042, brassMat);
+        const cA = pyrCorners[i];
+        const cB = pyrCorners[(i + 1) % 4];
+
+        // Bold dark corner hip edges & base perimeter frame
+        sceneBatcher.addStrut(cA, pyrApex, 0.0068, 0.0068, darkExteriorFrameMat);
+        sceneBatcher.addStrut(cA, cB, 0.0068, 0.0068, darkExteriorFrameMat);
+
+        // Straight lines parallel to the two sloping edges (true diamond grid)
+        for (let k = 1; k < diamondDivs; k++) {
+          const t = k / diamondDivs;
+
+          // Family 1: parallel to edge (cB -> pyrApex)
+          pBase.lerpVectors(cA, cB, t);
+          pEdge.lerpVectors(cA, pyrApex, t);
+          sceneBatcher.addStrut(pBase, pEdge, 0.0022, 0.0022, darkExteriorFrameMat);
+
+          // Family 2: parallel to edge (cA -> pyrApex)
+          pBase.lerpVectors(cA, cB, 1 - t);
+          pEdge.lerpVectors(cB, pyrApex, t);
+          sceneBatcher.addStrut(pBase, pEdge, 0.0022, 0.0022, darkExteriorFrameMat);
+        }
+
+        // 3. Delicate Golden Space-Frame Lattice Just Behind Each Glass Face (no center cylinder)
+        const faceCenter = new THREE.Vector3().addVectors(cA, cB).multiplyScalar(0.5);
+        const faceNormal = new THREE.Vector3().subVectors(faceCenter, new THREE.Vector3(pyrX, pyrBaseY, pyrZ)).normalize();
+        const trussLevels = new Array(0.15, 0.32, 0.49, 0.66, 0.82);
+
+        for (let L = 0; L < trussLevels.length; L++) {
+          const h0 = trussLevels[L];
+          const inset0 = 0.022 * (1 - h0 * 0.75);
+          pInA.lerpVectors(cA, pyrApex, h0).addScaledVector(faceNormal, -inset0);
+          pInB.lerpVectors(cB, pyrApex, h0).addScaledVector(faceNormal, -inset0);
+          sceneBatcher.addStrut(pInA, pInB, 0.0018, 0.0018, brightGoldTrussMat);
+
+          if (L < trussLevels.length - 1) {
+            const h1 = trussLevels[L + 1];
+            const inset1 = 0.022 * (1 - h1 * 0.75);
+            pInC.lerpVectors(cA, pyrApex, h1).addScaledVector(faceNormal, -inset1);
+            pInD.lerpVectors(cB, pyrApex, h1).addScaledVector(faceNormal, -inset1);
+
+            const segs = 5 - L;
+            for (let s = 0; s < segs; s++) {
+              const f0 = s / segs;
+              const f1 = (s + 1) / segs;
+              pBase.lerpVectors(pInA, pInB, f0);
+              pEdge.lerpVectors(pInC, pInD, f1);
+              sceneBatcher.addStrut(pBase, pEdge, 0.0015, 0.0015, brightGoldTrussMat);
+
+              pBase.lerpVectors(pInA, pInB, f1);
+              pEdge.lerpVectors(pInC, pInD, f0);
+              sceneBatcher.addStrut(pBase, pEdge, 0.0015, 0.0015, brightGoldTrussMat);
+            }
+          }
         }
       }
 
-      // Brighter golden-lit glass shell (rotation.y = 0 aligns ConeGeometry with the 45°-rotated struts)
+      // 4. Rich Warm Golden Glass Shell (aligned flush with the 4 corner edges)
+      const pyrGlassCanvas = document.createElement('canvas');
+      pyrGlassCanvas.width = 64;
+      pyrGlassCanvas.height = 256;
+      const gCtx = pyrGlassCanvas.getContext('2d');
+      const gGrad = gCtx.createLinearGradient(0, 256, 0, 0);
+      gGrad.addColorStop(0.0, 'rgba(254, 240, 138, 0.85)'); // Bright golden uplights along base
+      gGrad.addColorStop(0.35, 'rgba(245, 158, 11, 0.65)'); // Rich warm amber mid-section
+      gGrad.addColorStop(0.75, 'rgba(217, 119, 6, 0.50)');  // Deep golden-amber upper section
+      gGrad.addColorStop(1.0, 'rgba(180, 83, 9, 0.42)');    // Warm bronze-gold apex
+      gCtx.fillStyle = gGrad;
+      gCtx.fillRect(0, 0, 64, 256);
+      const pyrGlassTex = new THREE.CanvasTexture(pyrGlassCanvas);
+
       const pyramidGlass = new THREE.Mesh(
         new THREE.ConeGeometry(pyrHalf * Math.SQRT2, pyrHeight, 4, 1, true),
-        new THREE.MeshStandardMaterial({
-          color: 0xfef08a,
-          emissive: 0xf59e0b,
-          emissiveIntensity: 0.52,
-          roughness: 0.08,
-          metalness: 0.15,
+        new THREE.MeshBasicMaterial({
+          map: pyrGlassTex,
           transparent: true,
-          opacity: 0.42,
           depthWrite: false,
           side: THREE.DoubleSide
         })
       );
-      pyramidGlass.position.set(pyrX, GROUND_Y + pyrHeight / 2, pyrZ);
-      pyramidGlass.rotation.y = 0;
+      pyramidGlass.position.set(pyrX, pyrBaseY + pyrHeight / 2, pyrZ);
+      pyramidGlass.rotation.y = pyrRotY;
       pyramidGlass.renderOrder = 6;
       parisGroup.add(pyramidGlass);
-      
+
       // ==========================================
       // NOTRE-DAME DE PARIS (BACK-LEFT: +X, +Z) - ARCHITECTURAL DETAIL
       // ==========================================
@@ -1772,12 +2028,21 @@
       let finaleQueue = 0;
       let finaleStepTimer = 0;
 
-      const fwPalettes = [
+      const fireworkColors = [
         [0xff0000, 0x00e600, 0x0066ff, 0xffd000, 0xff00aa],
         [0xff1100, 0xff7700, 0xffcc00, 0x00dd44, 0x0055ff],
         [0x0055ff, 0x00ccff, 0x00e639, 0xffd500, 0xff0044],
         [0xff0033, 0x9900ff, 0x0044ff, 0x00dd55, 0xffbb00]
       ];
+      /*
+      const fireworkColors = new Array(0xfbbf24, 0xfef08a, 0xf59e0b, 0x38bdf8, 0xf8fafc);
+      const fireworkColors = [
+        [0xfbbf24, 0xfef08a, 0xf59e0b, 0xf8fafc, 0x38bdf8],
+        [0xfde68a, 0xd97706, 0xfffbeb, 0xfb7185, 0x60a5fa],
+        [0xfbbf24, 0x38bdf8, 0xfef3c7, 0xf43f5e, 0xe2e8f0],
+        [0xf59e0b, 0xfef08a, 0x93c5fd, 0xfda4af, 0xffffff]
+      ];
+       */
 
       const tmpFwColor = new THREE.Color();
 
@@ -1805,7 +2070,7 @@
         const cz = Math.sin(angle) * dist;
         const cy = isFinale ? (0.55 + Math.random() * 0.9) : (0.45 + Math.random() * 0.85);
 
-        const palette = fwPalettes[Math.floor(Math.random() * fwPalettes.length)];
+        const palette = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
         const positions = new Float32Array(sparkCount * 3);
         const colors = new Float32Array(sparkCount * 3);
         const velocities = new Float32Array(sparkCount * 3);
@@ -1872,72 +2137,87 @@
       }
 
       // ==========================================
-      // "JOYEUX ANNIVERSAIRE" 3D BANNER
+      // "JOYEUX ANNIVERSAIRE" TRUE 3D EXTRUDED CHAMPAGNE LETTERS
       // ==========================================
       function createBirthdayBanner() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 1024;
-        canvas.height = 480;
-        const bCtx = canvas.getContext('2d');
+        const bannerGroup = new THREE.Group();
+        bannerGroup.position.set(0, 0.20, -1.02);
+        bannerGroup.rotation.y = Math.PI;
+        bannerGroup.visible = false;
+        globeGroup.add(bannerGroup);
 
-        bCtx.clearRect(0, 0, canvas.width, canvas.height);
-        bCtx.textAlign = 'center';
-        bCtx.textBaseline = 'middle';
-
-        const lines = ['JOYEUX', 'ANNIVERSAIRE', '', 'Gros Matou !'];
-        const letterColors = ['#ff3b8d', '#ffbe0b', '#00f5d4', '#38bdf8', '#c084fc', '#fb7185', '#fde047'];
-
-        for (let l = 0; l < lines.length; l++) {
-          const text = lines[l];
-          const fontSize = l === 1 ? 88 : 94;
-          bCtx.font = `italic bold ${fontSize}px Georgia, "Times New Roman", serif`;
-
-          const totalW = bCtx.measureText(text).width;
-          let cursorX = (canvas.width - totalW) / 2;
-          const posY = 72 + l * 108;
-
-          for (let c = 0; c < text.length; c++) {
-            const ch = text.charAt(c);
-            const chW = bCtx.measureText(ch).width;
-            const color = letterColors[(c + l * 3) % letterColors.length];
-
-            bCtx.shadowColor = color;
-            bCtx.shadowBlur = 1;
-            bCtx.lineWidth = 6;
-            bCtx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
-            bCtx.strokeText(ch, cursorX + chW / 2, posY);
-
-            bCtx.fillStyle = color;
-            bCtx.fillText(ch, cursorX + chW / 2, posY);
-
-            cursorX += chW;
-          }
-        }
-
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.needsUpdate = true;
-
-        const mat = new THREE.MeshBasicMaterial({
-          map: tex,
+        // Material 0: Luminous champagne front/back faces (soft ivory-gold)
+        const faceChampagneMat = new THREE.MeshStandardMaterial({
+          color: 0xfef9c3,
+          emissive: 0xfde68a,
+          emissiveIntensity: 0.45,
+          roughness: 0.20,
+          metalness: 0.65,
           transparent: true,
-          opacity: 0,
-          depthWrite: false,
-          side: THREE.DoubleSide
+          opacity: 0
         });
 
-        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.55, 1.46), mat);
-        mesh.position.set(0, 0.22, -0.95);
-        mesh.rotation.y = Math.PI;
-        mesh.renderOrder = 8;
-        mesh.visible = false;
-        globeGroup.add(mesh);
+        // Material 1: Warm champagne-bronze extruded sides & bevels for crisp 3D depth
+        const sideChampagneMat = new THREE.MeshStandardMaterial({
+          color: 0xd97706,
+          emissive: 0x78350f,
+          emissiveIntensity: 0.35,
+          roughness: 0.36,
+          metalness: 0.72,
+          transparent: true,
+          opacity: 0
+        });
 
-        return mesh;
+        bannerGroup.userData.mats = new Array(faceChampagneMat, sideChampagneMat);
+
+        const fontLoader = new FontLoader();
+        const fontUrl = 'https://unpkg.com' + '/three@0.160.0/examples/fonts/gentilis_bold.typeface.json';
+        fontLoader.load(
+          fontUrl,
+          (font) => {
+            const lines = new Array(
+              { text: 'JOYEUX', size: 0.28, y: 0.52 },
+              { text: 'ANNIVERSAIRE', size: 0.22, y: 0.16 },
+              { text: 'Gros Matou !', size: 0.27, y: -0.48 }
+            );
+
+            const curveSegs = isMobile ? 4 : 7;
+            const bevelSegs = isMobile ? 2 : 3;
+
+            for (let i = 0; i < lines.length; i++) {
+              const item = lines[i];
+              const tGeom = new TextGeometry(item.text, {
+                font: font,
+                size: item.size,
+                height: 0.068,
+                curveSegments: curveSegs,
+                bevelEnabled: true,
+                bevelThickness: 0.015,
+                bevelSize: 0.010,
+                bevelOffset: 0,
+                bevelSegments: bevelSegs
+              });
+
+              tGeom.computeBoundingBox();
+              const bb = tGeom.boundingBox;
+              const cx = -0.5 * (bb.max.x - bb.min.x);
+              const cz = -0.5 * (bb.max.z - bb.min.z);
+              tGeom.translate(cx, item.y, cz);
+
+              const lineMesh = new THREE.Mesh(tGeom, bannerGroup.userData.mats);
+              lineMesh.renderOrder = 8;
+              bannerGroup.add(lineMesh);
+            }
+          }
+        );
+
+        return bannerGroup;
       }
 
       const birthdayBanner = createBirthdayBanner();
       let bannerVisible = false;
       let bannerFade = 0;
+      
       // ==========================================
       // 5. ANIMATION LOOP (ZERO-ALLOCATION)
       // ==========================================
@@ -2219,7 +2499,10 @@
 
         if (bannerFade > 0.005) {
           birthdayBanner.visible = true;
-          birthdayBanner.material.opacity = bannerFade;
+          const mats = birthdayBanner.userData.mats;
+          for (let m = 0; m < mats.length; m++) {
+            mats[m].opacity = bannerFade;
+          }
           const popScale = 1.0 + 0.18 * bannerFade + Math.sin(elapsed * 2.6) * 0.03;
           birthdayBanner.scale.setScalar(popScale);
           birthdayBanner.position.y = 0.22 + Math.sin(elapsed * 2.2) * 0.04;
