@@ -332,7 +332,8 @@
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.06;
-      controls.minDistance = 4.2;
+      controls.zoomSpeed = 2.4; // Boost overall wheel & trackpad zoom sensitivity
+      controls.minDistance = 3.2; // Allow zooming slightly closer into the monuments
       controls.maxDistance = 20;
       controls.maxPolarAngle = Math.PI * 0.62;
       controls.target.set(0, -0.35, 0);
@@ -343,8 +344,36 @@
       const PLAY_CAM_TARGET = new THREE.Vector3(0, -0.52, 0);
 
       let userInteractingWithCam = false;
-      controls.addEventListener('start', () => { userInteractingWithCam = true; });
-      controls.addEventListener('end', () => { userInteractingWithCam = false; });
+      let userManualZoom = false;
+      let lastAutoCamMode = false;
+
+      controls.addEventListener('start', () => {
+        userInteractingWithCam = true;
+        userManualZoom = true;
+      });
+      controls.addEventListener('end', () => {
+        userInteractingWithCam = false;
+      });
+
+      // Enable high-sensitivity desktop trackpad pinch-zoom (ctrl+wheel) and mouse wheel zoom
+      const zoomOffset = new THREE.Vector3();
+      renderer.domElement.addEventListener('wheel', (e) => {
+        userManualZoom = true;
+        if (e.ctrlKey) {
+          e.preventDefault(); // Prevent browser page zoom on trackpad pinch
+          // Trackpad pinch emits small deltaY values; apply extra responsive dolly scaling
+          const pinchFactor = Math.exp(e.deltaY * 0.018);
+          zoomOffset.subVectors(camera.position, controls.target);
+          const newLen = THREE.MathUtils.clamp(
+            zoomOffset.length() * pinchFactor,
+            controls.minDistance,
+            controls.maxDistance
+          );
+          zoomOffset.setLength(newLen);
+          camera.position.copy(controls.target).add(zoomOffset);
+        }
+      }, { passive: false });
+
 
       window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
@@ -443,8 +472,9 @@
       );
       glassSphere.renderOrder = 10;
       globeGroup.add(glassSphere);
+      
       // ==========================================
-      // 3. PROCEDURAL PARIS SCENE & EIFFEL TOWER
+      // 3. PROCEDURAL PARIS SCENE & PHOTOREAL EIFFEL TOWER (PART 1)
       // ==========================================
       const parisGroup = new THREE.Group();
       globeGroup.add(parisGroup);
@@ -452,145 +482,295 @@
       const towerGroup = new THREE.Group();
       towerGroup.position.y = GROUND_Y;
 
-      const stoneBaseMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 });
+      const stoneBaseMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.78 });
+      // Outer structural iron (warm Parisian bronze)
       const bronzeIronMat = new THREE.MeshStandardMaterial({
-        color: 0x4a3b32,
-        roughness: 0.42,
-        metalness: 0.78
+        color: 0x9c7248,
+        emissive: 0x452711,
+        emissiveIntensity: 0.24,
+        roughness: 0.36,
+        metalness: 0.65
+      });
+      // Inner lattice core (lit from within by warm golden floodlights like the twilight photo)
+      const innerGoldIronMat = new THREE.MeshStandardMaterial({
+        color: 0xfbbf24,
+        emissive: 0xd97706,
+        emissiveIntensity: 0.58,
+        roughness: 0.35,
+        metalness: 0.45
+      });
+      const deckPavilionMat = new THREE.MeshStandardMaterial({
+        color: 0xfef3c7,
+        emissive: 0xf59e0b,
+        emissiveIntensity: 0.65,
+        roughness: 0.28
       });
 
       const towerBatcher = createGeometryBatcher();
 
+      // Authentic sweeping Gustave Eiffel silhouette (wide base, dramatic waist above 2nd deck)
       function getTowerHalfWidth(y) {
-        const t = Math.min(1, Math.max(0, y / 2.75));
-        return 0.052 + 0.59 * Math.pow(1 - t, 2.35);
+        const t = Math.min(1, Math.max(0, y / 2.74));
+        return 0.038 + 0.175 * Math.pow(1 - t, 1.15) + 0.545 * Math.pow(1 - t, 3.85);
       }
 
-      function getInnerHalfWidth(y) {
-        const t = Math.min(1, Math.max(0, y / 2.75));
-        const thickness = 0.095 * Math.pow(1 - t, 1.4) + 0.012;
-        return Math.max(0.015, getTowerHalfWidth(y) - thickness);
+      // Leg box-girder depth tapers sharply as the 4 legs converge into the upper shaft
+      function getLegThickness(y) {
+        const t = Math.min(1, Math.max(0, y / 2.74));
+        return 0.165 * Math.pow(1 - t, 1.75) + 0.014;
       }
 
-      const quadSigns = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+      const quadSigns = new Array(
+        new Array(-1, -1),
+        new Array(1, -1),
+        new Array(1, 1),
+        new Array(-1, 1)
+      );
 
-      const baseW = getTowerHalfWidth(0);
-      const pierGeom = new THREE.BoxGeometry(0.18, 0.09, 0.18);
+      // 1. Stepped Masonry Foundation Piers centered under the legs
+      const pierTopY = 0.092;
+      const baseW = getTowerHalfWidth(pierTopY);
+      const baseT = getLegThickness(pierTopY);
       for (let c = 0; c < 4; c++) {
-        const [sx, sz] = quadSigns[c];
-        towerBatcher.add(pierGeom, stoneBaseMat, [sx * (baseW - 0.04), 0.03, sz * (baseW - 0.04)]);
+        const sx = quadSigns[c][0];
+        const sz = quadSigns[c][1];
+        const px = sx * (baseW - baseT * 0.5);
+        const pz = sz * (baseW - baseT * 0.5);
+        towerBatcher.add(new THREE.BoxGeometry(0.26, 0.042, 0.26), stoneBaseMat, [px, 0.021, pz]);
+        towerBatcher.add(new THREE.BoxGeometry(0.22, 0.050, 0.22), stoneBaseMat, [px, 0.064, pz]);
+        towerBatcher.add(new THREE.BoxGeometry(0.225, 0.012, 0.225), snowMat, [px, pierTopY, pz]);
       }
 
-      const tiers = 16;
-      const maxLatticeY = 2.72;
+      // 2. 4-Chord Box-Girder Legs & Golden Inner Lattice Tiers
+      const tiers = isMobile ? 22 : 28;
+      const maxLatticeY = 2.74;
+      const legStartY = 0.068;
 
       for (let i = 0; i < tiers; i++) {
-        const y0 = (i / tiers) * maxLatticeY;
-        const y1 = ((i + 1) / tiers) * maxLatticeY;
+        const y0 = legStartY + (i / tiers) * (maxLatticeY - legStartY);
+        const y1 = legStartY + ((i + 1) / tiers) * (maxLatticeY - legStartY);
         const w0 = getTowerHalfWidth(y0);
         const w1 = getTowerHalfWidth(y1);
-        const iw0 = getInnerHalfWidth(y0);
-        const iw1 = getInnerHalfWidth(y1);
+        const th0 = getLegThickness(y0);
+        const th1 = getLegThickness(y1);
 
-        const chordR = 0.014 * (1 - (i / tiers) * 0.55);
-        const braceR = 0.0055 * (1 - (i / tiers) * 0.45);
+        const chordR = 0.0125 * (1 - (i / tiers) * 0.55);
+        const braceR = 0.0044 * (1 - (i / tiers) * 0.45);
 
         for (let c = 0; c < 4; c++) {
-          const [sx, sz] = quadSigns[c];
-          const [nx, nz] = quadSigns[(c + 1) % 4];
+          const sx = quadSigns[c][0];
+          const sz = quadSigns[c][1];
+          const nx = quadSigns[(c + 1) % 4][0];
+          const nz = quadSigns[(c + 1) % 4][1];
 
-          const out0 = new THREE.Vector3(sx * w0, y0, sz * w0);
-          const out1 = new THREE.Vector3(sx * w1, y1, sz * w1);
-          const in0 = new THREE.Vector3(sx * iw0, y0, sz * iw0);
-          const in1 = new THREE.Vector3(sx * iw1, y1, sz * iw1);
+          const oo0 = new THREE.Vector3(sx * w0, y0, sz * w0);
+          const oo1 = new THREE.Vector3(sx * w1, y1, sz * w1);
+          const ox0 = new THREE.Vector3(sx * (w0 - th0), y0, sz * w0);
+          const ox1 = new THREE.Vector3(sx * (w1 - th1), y1, sz * w1);
+          const oz0 = new THREE.Vector3(sx * w0, y0, sz * (w0 - th0));
+          const oz1 = new THREE.Vector3(sx * w1, y1, sz * (w1 - th1));
+          const ii0 = new THREE.Vector3(sx * (w0 - th0), y0, sz * (w0 - th0));
+          const ii1 = new THREE.Vector3(sx * (w1 - th1), y1, sz * (w1 - th1));
 
-          towerBatcher.addStrut(out0, out1, chordR, chordR, bronzeIronMat);
-          towerBatcher.addStrut(in0, in1, chordR * 0.85, chordR * 0.85, bronzeIronMat);
-          towerBatcher.addStrut(out1, in1, braceR, braceR, bronzeIronMat);
-          towerBatcher.addStrut(out0, in1, braceR * 0.85, braceR * 0.85, bronzeIronMat);
+          // Outer corner chords in bronze; inner chords & braces in warm golden-lit iron
+          towerBatcher.addStrut(oo0, oo1, chordR, chordR, bronzeIronMat);
+          towerBatcher.addStrut(ox0, ox1, chordR * 0.86, chordR * 0.86, bronzeIronMat);
+          towerBatcher.addStrut(oz0, oz1, chordR * 0.86, chordR * 0.86, bronzeIronMat);
+          towerBatcher.addStrut(ii0, ii1, chordR * 0.84, chordR * 0.84, innerGoldIronMat);
 
-          const nextOut0 = new THREE.Vector3(nx * w0, y0, nz * w0);
-          const nextOut1 = new THREE.Vector3(nx * w1, y1, nz * w1);
+          // Horizontal ties & dense X-bracing on all 4 leg faces
+          towerBatcher.addStrut(oo1, ox1, braceR, braceR, bronzeIronMat);
+          towerBatcher.addStrut(oo1, oz1, braceR, braceR, bronzeIronMat);
+          towerBatcher.addStrut(ox1, ii1, braceR * 0.9, braceR * 0.9, innerGoldIronMat);
+          towerBatcher.addStrut(oz1, ii1, braceR * 0.9, braceR * 0.9, innerGoldIronMat);
 
-          if (y0 >= 0.65) {
-            towerBatcher.addStrut(out1, nextOut1, braceR * 1.1, braceR * 1.1, bronzeIronMat);
-            towerBatcher.addStrut(out0, nextOut1, braceR, braceR, bronzeIronMat);
-            towerBatcher.addStrut(nextOut0, out1, braceR, braceR, bronzeIronMat);
-          } else if (i === 3) {
-            towerBatcher.addStrut(out1, nextOut1, 0.012, 0.012, bronzeIronMat);
+          towerBatcher.addStrut(oo0, ox1, braceR * 0.85, braceR * 0.85, innerGoldIronMat);
+          towerBatcher.addStrut(ox0, oo1, braceR * 0.85, braceR * 0.85, innerGoldIronMat);
+          towerBatcher.addStrut(oo0, oz1, braceR * 0.85, braceR * 0.85, innerGoldIronMat);
+          towerBatcher.addStrut(oz0, oo1, braceR * 0.85, braceR * 0.85, innerGoldIronMat);
+          towerBatcher.addStrut(ox0, ii1, braceR * 0.8, braceR * 0.8, innerGoldIronMat);
+          towerBatcher.addStrut(oz0, ii1, braceR * 0.8, braceR * 0.8, innerGoldIronMat);
+
+          // Dense cross-tower X-lattice above the 1st platform (y >= 0.68)
+          if (y0 >= 0.66) {
+            const nextOO0 = new THREE.Vector3(nx * w0, y0, nz * w0);
+            const nextOO1 = new THREE.Vector3(nx * w1, y1, nz * w1);
+            towerBatcher.addStrut(oo1, nextOO1, braceR * 1.0, braceR * 1.0, bronzeIronMat);
+            towerBatcher.addStrut(oo0, nextOO1, braceR * 0.95, braceR * 0.95, innerGoldIronMat);
+            towerBatcher.addStrut(nextOO0, oo1, braceR * 0.95, braceR * 0.95, innerGoldIronMat);
           }
         }
       }
 
-      const archY = 0.06;
-      const archDeckY = 0.68;
-      const archSpan = getTowerHalfWidth(0.28) * 1.55;
-      const archRadius = archSpan * 0.52;
-      const archSegments = isMobile ? 10 : 14;
+      // 3. Sweeping Semicircular Arches + Iconic Diamond-Lattice Frieze Band Below 1st Floor
+      const deck1Y = 0.68;
+      const friezeBotY = 0.56; // Horizontal belt just below 1st floor
+      const archBaseY = pierTopY;
+      const archHeight = friezeBotY - archBaseY;
+      // Tuck arch feet cleanly inside the inner leg chords so nothing pokes out the sides
+      const archHalfSpan = getTowerHalfWidth(archBaseY) - getLegThickness(archBaseY) * 0.75;
+      const archSegments = isMobile ? 16 : 22;
 
       for (let c = 0; c < 4; c++) {
         const rotY = (c * Math.PI) / 2;
         const rotMat = new THREE.Matrix4().makeRotationY(rotY);
-        const zOffset = getTowerHalfWidth(0.32) * 0.92;
 
+        // 3a. Horizontal iron belt at friezeBotY (tucked slightly inside outer edge)
+        const beltW = getTowerHalfWidth(friezeBotY) - 0.016;
+        const pBeltL = new THREE.Vector3(-beltW, friezeBotY, beltW).applyMatrix4(rotMat);
+        const pBeltR = new THREE.Vector3(beltW, friezeBotY, beltW).applyMatrix4(rotMat);
+        towerBatcher.addStrut(pBeltL, pBeltR, 0.008, 0.008, bronzeIronMat);
+
+        // 3b. Dense X-crossed diamond frieze band between friezeBotY (0.56) and deck1Y (0.68)
+        const topW = getTowerHalfWidth(deck1Y) - 0.016;
+        const friezeCols = 14;
+        for (let k = 0; k < friezeCols; k++) {
+          const f0 = -1 + (k / friezeCols) * 2;
+          const f1 = -1 + ((k + 1) / friezeCols) * 2;
+          const b0 = new THREE.Vector3(f0 * beltW, friezeBotY, beltW).applyMatrix4(rotMat);
+          const b1 = new THREE.Vector3(f1 * beltW, friezeBotY, beltW).applyMatrix4(rotMat);
+          const t0 = new THREE.Vector3(f0 * topW, deck1Y - 0.022, topW).applyMatrix4(rotMat);
+          const t1 = new THREE.Vector3(f1 * topW, deck1Y - 0.022, topW).applyMatrix4(rotMat);
+          towerBatcher.addStrut(b0, t1, 0.0036, 0.0036, bronzeIronMat);
+          towerBatcher.addStrut(b1, t0, 0.0036, 0.0036, bronzeIronMat);
+        }
+
+        // 3c. Double-ribbed semicircular arch kissing the frieze belt at its crown
         for (let s = 0; s < archSegments; s++) {
           const a0 = (s / archSegments) * Math.PI;
           const a1 = ((s + 1) / archSegments) * Math.PI;
 
-          const p0 = new THREE.Vector3(Math.cos(a0) * archRadius, archY + Math.sin(a0) * (archRadius * 0.88), zOffset).applyMatrix4(rotMat);
-          const p1 = new THREE.Vector3(Math.cos(a1) * archRadius, archY + Math.sin(a1) * (archRadius * 0.88), zOffset).applyMatrix4(rotMat);
+          const y0Out = archBaseY + Math.sin(a0) * archHeight;
+          const y1Out = archBaseY + Math.sin(a1) * archHeight;
+          const z0Out = getTowerHalfWidth(y0Out) - 0.018;
+          const z1Out = getTowerHalfWidth(y1Out) - 0.018;
 
-          towerBatcher.addStrut(p0, p1, 0.011, 0.011, bronzeIronMat);
+          // Clamp horizontal X so the arch never protrudes wider than the sloped legs at height y
+          const maxX0 = getTowerHalfWidth(y0Out) - getLegThickness(y0Out) * 0.45;
+          const maxX1 = getTowerHalfWidth(y1Out) - getLegThickness(y1Out) * 0.45;
+          const x0Out = THREE.MathUtils.clamp(Math.cos(a0) * archHalfSpan, -maxX0, maxX0);
+          const x1Out = THREE.MathUtils.clamp(Math.cos(a1) * archHalfSpan, -maxX1, maxX1);
 
-          if (s > 0 && s < archSegments) {
-            const topPt = new THREE.Vector3(Math.cos(a0) * archRadius, archDeckY, zOffset * 0.86).applyMatrix4(rotMat);
-            towerBatcher.addStrut(p0, topPt, 0.0045, 0.0045, bronzeIronMat);
+          const p0Out = new THREE.Vector3(x0Out, y0Out, z0Out).applyMatrix4(rotMat);
+          const p1Out = new THREE.Vector3(x1Out, y1Out, z1Out).applyMatrix4(rotMat);
+
+          const y0In = archBaseY + Math.sin(a0) * (archHeight * 0.89);
+          const y1In = archBaseY + Math.sin(a1) * (archHeight * 0.89);
+          const z0In = getTowerHalfWidth(y0In) - 0.018;
+          const z1In = getTowerHalfWidth(y1In) - 0.018;
+          const x0In = THREE.MathUtils.clamp(Math.cos(a0) * (archHalfSpan * 0.93), -maxX0 * 0.94, maxX0 * 0.94);
+          const x1In = THREE.MathUtils.clamp(Math.cos(a1) * (archHalfSpan * 0.93), -maxX1 * 0.94, maxX1 * 0.94);
+
+          const p0In = new THREE.Vector3(x0In, y0In, z0In).applyMatrix4(rotMat);
+          const p1In = new THREE.Vector3(x1In, y1In, z1In).applyMatrix4(rotMat);
+
+          towerBatcher.addStrut(p0Out, p1Out, 0.0095, 0.0095, bronzeIronMat);
+          towerBatcher.addStrut(p0In, p1In, 0.008, 0.008, bronzeIronMat);
+          towerBatcher.addStrut(p0Out, p0In, 0.004, 0.004, innerGoldIronMat);
+          towerBatcher.addStrut(p0Out, p1In, 0.0038, 0.0038, innerGoldIronMat);
+
+          // Short spandrel struts only where the arch sits inside the frieze belt width
+          if (Math.abs(x0Out) < beltW - 0.03 && y0Out < friezeBotY - 0.01) {
+            const beltPt = new THREE.Vector3(x0Out, friezeBotY, beltW).applyMatrix4(rotMat);
+            towerBatcher.addStrut(p0Out, beltPt, 0.0036, 0.0036, bronzeIronMat);
           }
         }
       }
 
-      function addObservationDeck(y, halfSize, height) {
-        towerBatcher.add(new THREE.BoxGeometry(halfSize * 2, height, halfSize * 2), bronzeIronMat, [0, y, 0]);
-        const overhang = halfSize * 2.16;
-        towerBatcher.add(new THREE.BoxGeometry(overhang, height * 0.35, overhang), bronzeIronMat, [0, y + height * 0.45, 0]);
+      function addDetailedDeck(y, halfSize, height, isFirstDeck = false, isSecondDeck = false) {
+        // Main structural steel apron
+        towerBatcher.add(new THREE.BoxGeometry(halfSize * 2, height * 0.52, halfSize * 2), bronzeIronMat, [0, y - height * 0.18, 0]);
 
-        const railH = 0.032;
-        const rHalf = overhang * 0.49;
-        const ry = y + height * 0.62 + railH;
-        const cornersRail = [
-          new THREE.Vector3(-rHalf, ry, -rHalf),
-          new THREE.Vector3(rHalf, ry, -rHalf),
-          new THREE.Vector3(rHalf, ry, rHalf),
-          new THREE.Vector3(-rHalf, ry, rHalf)
-        ];
+        // Illuminated glass gallery pavilion
+        const pavW = halfSize * 1.78;
+        const pavH = height * 0.85;
+        towerBatcher.add(new THREE.BoxGeometry(pavW, pavH, pavW), deckPavilionMat, [0, y + height * 0.34, 0]);
+        towerBatcher.add(new THREE.BoxGeometry(pavW * 1.06, height * 0.20, pavW * 1.06), bronzeIronMat, [0, y + height * 0.80, 0]);
+
+        // Second deck has the real tower's distinctive stepped upper gallery tier
+        if (isSecondDeck) {
+          const upperW = pavW * 0.78;
+          towerBatcher.add(new THREE.BoxGeometry(upperW, pavH * 0.75, upperW), deckPavilionMat, [0, y + height * 1.15, 0]);
+          towerBatcher.add(new THREE.BoxGeometry(upperW * 1.08, height * 0.18, upperW * 1.08), bronzeIronMat, [0, y + height * 1.56, 0]);
+        }
+
+        // Cantilevered outer balcony promenade + snow dusting
+        const overhang = halfSize * 2.20;
+        towerBatcher.add(new THREE.BoxGeometry(overhang, height * 0.26, overhang), bronzeIronMat, [0, y + height * 0.06, 0]);
+        towerBatcher.add(new THREE.BoxGeometry(overhang * 1.01, 0.011, overhang * 1.01), snowMat, [0, y + height * 0.20, 0]);
+
+        // Double-rail perimeter balustrade
+        const rHalf = overhang * 0.495;
+        const railTopY = y + height * 0.20 + 0.034;
+        const railMidY = y + height * 0.20 + 0.017;
+        const cornersTop = new Array(
+          new THREE.Vector3(-rHalf, railTopY, -rHalf),
+          new THREE.Vector3(rHalf, railTopY, -rHalf),
+          new THREE.Vector3(rHalf, railTopY, rHalf),
+          new THREE.Vector3(-rHalf, railTopY, rHalf)
+        );
+        const cornersMid = new Array(
+          new THREE.Vector3(-rHalf, railMidY, -rHalf),
+          new THREE.Vector3(rHalf, railMidY, -rHalf),
+          new THREE.Vector3(rHalf, railMidY, rHalf),
+          new THREE.Vector3(-rHalf, railMidY, rHalf)
+        );
         for (let i = 0; i < 4; i++) {
-          towerBatcher.addStrut(cornersRail[i], cornersRail[(i + 1) % 4], 0.0035, 0.0035, bronzeIronMat);
+          towerBatcher.addStrut(cornersTop[i], cornersTop[(i + 1) % 4], 0.003, 0.003, bronzeIronMat);
+          towerBatcher.addStrut(cornersMid[i], cornersMid[(i + 1) % 4], 0.002, 0.002, bronzeIronMat);
+          towerBatcher.addStrut(cornersMid[i], cornersTop[i], 0.003, 0.003, bronzeIronMat);
+        }
+
+        // Corner pavilion kiosks on the 1st platform
+        if (isFirstDeck) {
+          const kOff = halfSize * 0.88;
+          for (let q = 0; q < 4; q++) {
+            const kx = quadSigns[q][0];
+            const kz = quadSigns[q][1];
+            towerBatcher.add(new THREE.BoxGeometry(0.062, 0.072, 0.062), bronzeIronMat, [kx * kOff, y + 0.052, kz * kOff]);
+            towerBatcher.add(new THREE.ConeGeometry(0.050, 0.042, 4), bronzeIronMat, [kx * kOff, y + 0.11, kz * kOff], [0, Math.PI / 4, 0]);
+          }
         }
       }
 
-      addObservationDeck(0.68, getTowerHalfWidth(0.68) * 1.08, 0.068);
-      addObservationDeck(1.48, getTowerHalfWidth(1.48) * 1.15, 0.055);
-      addObservationDeck(2.68, 0.088, 0.075);
+      // 1st Platform (y = 0.68) & 2nd Double-Tiered Platform (y = 1.46)
+      addDetailedDeck(0.68, getTowerHalfWidth(0.68) * 1.06, 0.068, true, false);
+      addDetailedDeck(1.46, getTowerHalfWidth(1.46) * 1.14, 0.054, false, true);
 
-      towerBatcher.add(new THREE.CylinderGeometry(0.052, 0.072, 0.11, 14), bronzeIronMat, [0, 2.77, 0]);
-      towerBatcher.add(new THREE.SphereGeometry(0.052, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), bronzeIronMat, [0, 2.825, 0]);
-      towerBatcher.add(new THREE.CylinderGeometry(0.004, 0.024, 0.38, 10), bronzeIronMat, [0, 3.04, 0]);
+      // 3rd-Level Summit Platform, Flared Crow's Nest, Cupola & Tall Broadcast Spire (matches photo top)
+      const sumY = 2.72;
+      towerBatcher.add(new THREE.BoxGeometry(0.16, 0.032, 0.16), bronzeIronMat, [0, sumY, 0]);
+      towerBatcher.add(new THREE.CylinderGeometry(0.054, 0.064, 0.10, 16), deckPavilionMat, [0, sumY + 0.065, 0]);
+      towerBatcher.add(new THREE.CylinderGeometry(0.072, 0.072, 0.016, 16), bronzeIronMat, [0, sumY + 0.12, 0]);
+      // Upper open observation ring & cupola dome
+      towerBatcher.add(new THREE.CylinderGeometry(0.044, 0.054, 0.055, 14), bronzeIronMat, [0, sumY + 0.155, 0]);
+      towerBatcher.add(new THREE.SphereGeometry(0.046, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), bronzeIronMat, [0, sumY + 0.182, 0]);
+      // Tall slender broadcast antenna needle
+      towerBatcher.add(new THREE.CylinderGeometry(0.015, 0.025, 0.15, 10), bronzeIronMat, [0, sumY + 0.28, 0]);
+      towerBatcher.add(new THREE.CylinderGeometry(0.007, 0.014, 0.16, 10), bronzeIronMat, [0, sumY + 0.43, 0]);
+      towerBatcher.add(new THREE.CylinderGeometry(0.002, 0.006, 0.14, 8), bronzeIronMat, [0, sumY + 0.57, 0]);
 
       towerBatcher.build(towerGroup, true, true);
 
+      // Summit Lighthouse Beacon
       const beacon = new THREE.Mesh(
         new THREE.SphereGeometry(0.022, 10, 10),
         new THREE.MeshBasicMaterial({ color: 0xfef08a })
       );
-      beacon.position.y = 3.24;
+      beacon.position.y = sumY + 0.65;
       towerGroup.add(beacon);
 
-      const towerGlow = new THREE.PointLight(0xfbbf24, 3.4, 4.5);
-      towerGlow.position.set(0, 1.15, 0);
+      // Warm Golden Floodlights illuminating the core & underside of the 1st platform
+      const towerGlow = new THREE.PointLight(0xffb703, 4.2, 5.2);
+      towerGlow.position.set(0, 1.05, 0);
       towerGroup.add(towerGlow);
 
-      const SPARKLE_COUNT = 72;
-      const sparkleGeom = new THREE.SphereGeometry(0.015, 6, 6);
+      const lowerArchGlow = new THREE.PointLight(0xf59e0b, 2.4, 2.8);
+      lowerArchGlow.position.set(0, 0.35, 0);
+      towerGroup.add(lowerArchGlow);
+
+      const SPARKLE_COUNT = 96;
+      const sparkleGeom = new THREE.SphereGeometry(0.013, 6, 6);
       const sparkleMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
       const sparkleInstanced = new THREE.InstancedMesh(sparkleGeom, sparkleMat, SPARKLE_COUNT);
       const sparkleData = [];
@@ -600,8 +780,8 @@
 
       for (let i = 0; i < SPARKLE_COUNT; i++) {
         const t = (i + 0.5) / SPARKLE_COUNT;
-        const y = 0.1 + t * 2.58;
-        const spread = getTowerHalfWidth(y) * 1.03;
+        const y = 0.12 + t * 2.58;
+        const spread = getTowerHalfWidth(y) * 1.02;
         const angle = i * 2.39996;
         const sx = Math.cos(angle) * spread;
         const sz = Math.sin(angle) * spread;
@@ -624,6 +804,7 @@
       towerGroup.add(sparkleInstanced);
 
       parisGroup.add(towerGroup);
+
       // ==========================================
       // CHAMP DE MARS, HAUSSMANN BUILDINGS, LAMPS & TREES
       // ==========================================
@@ -695,10 +876,10 @@
         }
       }
 
-      addHaussmannBuilding(-1.05, -0.52, 0.46, 0.5, 0.36, 0.48);
-      addHaussmannBuilding(1.08, -0.45, 0.48, 0.46, 0.36, -0.52);
-      addHaussmannBuilding(-0.82, 0.78, 0.42, 0.42, 0.32, 2.32);
-      addHaussmannBuilding(0.86, 0.74, 0.44, 0.48, 0.34, -2.25);
+      addHaussmannBuilding(-1.24, 0.14, 0.26, 0.28, 0.20, 1.55);
+      addHaussmannBuilding(1.24, 0.14, 0.26, 0.28, 0.20, -1.55);
+      addHaussmannBuilding(-0.18, 1.24, 0.26, 0.27, 0.20, 3.00);
+      addHaussmannBuilding(0.18, 1.24, 0.26, 0.27, 0.20, -3.00);
 
       const lampPostMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.8 });
       const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
@@ -721,10 +902,329 @@
         sceneBatcher.add(new THREE.DodecahedronGeometry(0.095 * scale, 1), snowMat, [x + 0.05 * scale, GROUND_Y + 0.38 * scale, z + 0.02 * scale]);
       }
 
-      addWinterTree(-1.14, 0.2, 1.05);
-      addWinterTree(1.14, 0.18, 0.95);
-      addWinterTree(-0.55, -1.05, 1.0);
-      addWinterTree(0.55, -1.05, 1.05);
+      addWinterTree(-1.28, -0.05, 0.90);
+      addWinterTree(1.28, -0.05, 0.90);
+      addWinterTree(-0.42, -1.24, 0.90);
+      addWinterTree(0.42, -1.24, 0.90);
+      
+      // ==========================================
+      // ARC DE TRIOMPHE (VIEWER'S LEFT: +X, -Z) - SCALED UP
+      // ==========================================
+      function addArcDeTriomphe(x, z, rotY) {
+        const mRot = new THREE.Matrix4().makeRotationY(rotY);
+        const origin = new THREE.Vector3(x, GROUND_Y, z);
+        function addPart(geom, mat, lx, ly, lz) {
+          const g = geom.index ? geom.toNonIndexed() : geom.clone();
+          if (g.attributes.uv) g.deleteAttribute('uv');
+          const pos = new THREE.Vector3(lx, ly, lz).applyMatrix4(mRot).add(origin);
+          const quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rotY, 0));
+          g.applyMatrix4(new THREE.Matrix4().compose(pos, quat, new THREE.Vector3(1, 1, 1)));
+          sceneBatcher.add(g, mat);
+        }
+        // Left & right massive piers (taller & wider)
+        addPart(new THREE.BoxGeometry(0.18, 0.48, 0.30), stoneMat, -0.19, 0.24, 0);
+        addPart(new THREE.BoxGeometry(0.18, 0.48, 0.30), stoneMat, 0.19, 0.24, 0);
+        // Upper entablature, cornice & attic
+        addPart(new THREE.BoxGeometry(0.58, 0.15, 0.31), stoneMat, 0, 0.54, 0);
+        addPart(new THREE.BoxGeometry(0.62, 0.032, 0.34), corniceMat, 0, 0.47, 0);
+        addPart(new THREE.BoxGeometry(0.64, 0.036, 0.35), corniceMat, 0, 0.62, 0);
+        addPart(new THREE.BoxGeometry(0.56, 0.10, 0.30), stoneMat, 0, 0.68, 0);
+        addPart(new THREE.BoxGeometry(0.60, 0.028, 0.32), snowMat, 0, 0.74, 0);
+        // Warm inner arch glow
+        addPart(new THREE.BoxGeometry(0.20, 0.40, 0.22), windowGlowMat, 0, 0.20, 0);
+      }
+      addArcDeTriomphe(1.06, -0.50, -0.55);
+
+      // ==========================================
+      // SACRÉ-CŒUR BASILICA (BACK-RIGHT: -X, +Z) - PURE IVORY WHITE & INSIDE DOME
+      // ==========================================
+      const sacreStoneMat = new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        emissive: 0xcbd5e1,
+        emissiveIntensity: 0.16,
+        roughness: 0.48
+      });
+      const sacreTrimMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        emissive: 0x94a3b8,
+        emissiveIntensity: 0.10,
+        roughness: 0.42
+      });
+      const sacreDomeMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xe2e8f0,
+        emissiveIntensity: 0.22,
+        roughness: 0.30
+      });
+
+      function addSacreCoeur(x, z, rotY) {
+        const mRot = new THREE.Matrix4().makeRotationY(rotY);
+        const origin = new THREE.Vector3(x, GROUND_Y, z);
+
+        function addPart(geom, mat, lx, ly, lz, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+          const g = geom.index ? geom.toNonIndexed() : geom.clone();
+          if (g.attributes.uv) g.deleteAttribute('uv');
+          const pos = new THREE.Vector3(lx, ly, lz).applyMatrix4(mRot).add(origin);
+          const quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, rotY + ry, rz));
+          g.applyMatrix4(new THREE.Matrix4().compose(pos, quat, new THREE.Vector3(sx, sy, sz)));
+          sceneBatcher.add(g, mat);
+        }
+
+        // 1. Compact Base Plinth & Cross-Shaped Nave (fits cleanly inside snow rim)
+        addPart(new THREE.BoxGeometry(0.54, 0.036, 0.48), sacreTrimMat, 0, 0.018, 0);
+        addPart(new THREE.BoxGeometry(0.48, 0.35, 0.42), sacreStoneMat, 0, 0.21, 0.01);
+        addPart(new THREE.BoxGeometry(0.55, 0.31, 0.21), sacreStoneMat, 0, 0.19, 0.01);
+
+        // Travertine cornice & snow roof cap
+        addPart(new THREE.BoxGeometry(0.51, 0.024, 0.45), sacreTrimMat, 0, 0.395, 0.01);
+        addPart(new THREE.BoxGeometry(0.47, 0.016, 0.41), snowMat, 0, 0.415, 0.01);
+
+        // 2. Front Projecting Portico with Triple Arched Entrances (faces center/front)
+        addPart(new THREE.BoxGeometry(0.36, 0.33, 0.10), sacreStoneMat, 0, 0.20, -0.21);
+        addPart(new THREE.BoxGeometry(0.39, 0.024, 0.12), sacreTrimMat, 0, 0.375, -0.21);
+        addPart(new THREE.CylinderGeometry(0.01, 0.19, 0.10, 3), sacreTrimMat, 0, 0.42, -0.21, 0, 0, 0, 1, 0.5, 0.6);
+
+        for (const px of new Array(-0.10, 0, 0.10)) {
+          addPart(new THREE.PlaneGeometry(0.058, 0.16), windowGlowMat, px, 0.115, -0.263);
+          addPart(new THREE.CircleGeometry(0.029, 12), windowGlowMat, px, 0.195, -0.263);
+        }
+        for (const colX of new Array(-0.15, -0.05, 0.05, 0.15)) {
+          addPart(new THREE.CylinderGeometry(0.010, 0.012, 0.31, 8), sacreTrimMat, colX, 0.19, -0.262);
+        }
+
+        // Upper facade arcade gallery
+        addPart(new THREE.CircleGeometry(0.036, 14), windowGlowMat, 0, 0.30, -0.263);
+        for (const gx of new Array(-0.12, -0.06, 0.06, 0.12)) {
+          addPart(new THREE.PlaneGeometry(0.028, 0.058), windowGlowMat, gx, 0.30, -0.263);
+        }
+
+        // 3. Central Colonnaded Drum, Elongated Dome & Lantern (no rings)
+        addPart(new THREE.CylinderGeometry(0.132, 0.142, 0.055, 18), sacreTrimMat, 0, 0.44, 0.01);
+        addPart(new THREE.CylinderGeometry(0.122, 0.128, 0.17, 18), sacreStoneMat, 0, 0.55, 0.01);
+        for (let a = 0; a < 10; a++) {
+          const ang = (a / 10) * Math.PI * 2;
+          addPart(new THREE.CylinderGeometry(0.007, 0.008, 0.16, 6), sacreTrimMat, Math.cos(ang) * 0.128, 0.55, 0.01 + Math.sin(ang) * 0.128);
+        }
+        addPart(new THREE.SphereGeometry(0.126, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), sacreDomeMat, 0, 0.635, 0.01, 0, 0, 0, 1, 1.62, 1);
+        addPart(new THREE.CylinderGeometry(0.028, 0.032, 0.065, 10), sacreStoneMat, 0, 0.86, 0.01);
+        addPart(new THREE.SphereGeometry(0.030, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), sacreDomeMat, 0, 0.892, 0.01, 0, 0, 0, 1, 1.4, 1);
+        addPart(new THREE.CylinderGeometry(0.005, 0.012, 0.08, 8), brassMat, 0, 0.97, 0.01);
+
+        // 4. Two Flanking Front Domes (no rings)
+        for (const side of new Array(-1, 1)) {
+          const fx = side * 0.165;
+          addPart(new THREE.CylinderGeometry(0.060, 0.066, 0.13, 14), sacreStoneMat, fx, 0.47, -0.09);
+          addPart(new THREE.SphereGeometry(0.062, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), sacreDomeMat, fx, 0.535, -0.09, 0, 0, 0, 1, 1.5, 1);
+          addPart(new THREE.CylinderGeometry(0.014, 0.018, 0.04, 8), sacreStoneMat, fx, 0.64, -0.09);
+          addPart(new THREE.CylinderGeometry(0.004, 0.010, 0.055, 6), brassMat, fx, 0.685, -0.09);
+        }
+
+        // 5. Rear Bell Tower (Campanile) tucked neatly inside the glass curvature
+        addPart(new THREE.BoxGeometry(0.115, 0.62, 0.115), sacreStoneMat, 0, 0.31, 0.20);
+        addPart(new THREE.BoxGeometry(0.132, 0.022, 0.132), sacreTrimMat, 0, 0.62, 0.20);
+        addPart(new THREE.CylinderGeometry(0.046, 0.052, 0.09, 12), sacreStoneMat, 0, 0.675, 0.20);
+        addPart(new THREE.SphereGeometry(0.048, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), sacreDomeMat, 0, 0.72, 0.20, 0, 0, 0, 1, 1.45, 1);
+        addPart(new THREE.CylinderGeometry(0.004, 0.010, 0.06, 6), brassMat, 0, 0.81, 0.20);
+      }
+
+      addSacreCoeur(-0.68, 0.66, 0.55);
+
+      // ==========================================
+      // LOUVRE GLASS PYRAMID (VIEWER'S RIGHT: -X, -Z) - ROTATED TO FIT INSIDE DOME
+      // ==========================================
+      const pyrX = -0.76, pyrZ = -0.34;
+      const pyrSize = 0.88, pyrHeight = 0.72;
+      const pyrHalf = pyrSize * 0.5;
+      const pyrRotY = Math.PI / 4; // Align flat edge tangent to the circular glass rim
+      const pyrApex = new THREE.Vector3(pyrX, GROUND_Y + pyrHeight, pyrZ);
+
+      const pyrCorners = new Array(4);
+      const localOffsets = new Array(
+        new Array(-pyrHalf, -pyrHalf),
+        new Array(pyrHalf, -pyrHalf),
+        new Array(pyrHalf, pyrHalf),
+        new Array(-pyrHalf, pyrHalf)
+      );
+      for (let i = 0; i < 4; i++) {
+        const lx = localOffsets[i][0];
+        const lz = localOffsets[i][1];
+        const rx = lx * Math.cos(pyrRotY) - lz * Math.sin(pyrRotY);
+        const rz = lx * Math.sin(pyrRotY) + lz * Math.cos(pyrRotY);
+        pyrCorners[i] = new THREE.Vector3(pyrX + rx, GROUND_Y + 0.005, pyrZ + rz);
+      }
+
+      // Bold golden lattice struts
+      for (let i = 0; i < 4; i++) {
+        sceneBatcher.addStrut(pyrCorners[i], pyrApex, 0.0085, 0.0085, brassMat);
+        sceneBatcher.addStrut(pyrCorners[i], pyrCorners[(i + 1) % 4], 0.0085, 0.0085, brassMat);
+        const tiersFrac = new Array(0.2, 0.4, 0.6, 0.8);
+        for (const frac of tiersFrac) {
+          const pA = new THREE.Vector3().lerpVectors(pyrCorners[i], pyrApex, frac);
+          const pB = new THREE.Vector3().lerpVectors(pyrCorners[(i + 1) % 4], pyrApex, frac);
+          sceneBatcher.addStrut(pA, pB, 0.0042, 0.0042, brassMat);
+        }
+      }
+
+      // Brighter golden-lit glass shell (rotation.y = 0 aligns ConeGeometry with the 45°-rotated struts)
+      const pyramidGlass = new THREE.Mesh(
+        new THREE.ConeGeometry(pyrHalf * Math.SQRT2, pyrHeight, 4, 1, true),
+        new THREE.MeshStandardMaterial({
+          color: 0xfef08a,
+          emissive: 0xf59e0b,
+          emissiveIntensity: 0.52,
+          roughness: 0.08,
+          metalness: 0.15,
+          transparent: true,
+          opacity: 0.42,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        })
+      );
+      pyramidGlass.position.set(pyrX, GROUND_Y + pyrHeight / 2, pyrZ);
+      pyramidGlass.rotation.y = 0;
+      pyramidGlass.renderOrder = 6;
+      parisGroup.add(pyramidGlass);
+      
+      // ==========================================
+      // NOTRE-DAME DE PARIS (BACK-LEFT: +X, +Z) - ARCHITECTURAL DETAIL
+      // ==========================================
+      function addNotreDame(x, z, rotY) {
+        const mRot = new THREE.Matrix4().makeRotationY(rotY);
+        const origin = new THREE.Vector3(x, GROUND_Y, z);
+
+        const ndStoneMat = new THREE.MeshStandardMaterial({
+          color: 0xe7dec8,
+          emissive: 0x78350f,
+          emissiveIntensity: 0.15,
+          roughness: 0.50
+        });
+        const ndTrimMat = new THREE.MeshStandardMaterial({
+          color: 0xf5efe0,
+          roughness: 0.45
+        });
+        const ndRoofMat = new THREE.MeshStandardMaterial({
+          color: 0x334155,
+          roughness: 0.42,
+          metalness: 0.48
+        });
+        const roseOuterMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+        const roseInnerMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+        function addPart(geom, mat, lx, ly, lz, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+          const g = geom.index ? geom.toNonIndexed() : geom.clone();
+          if (g.attributes.uv) g.deleteAttribute('uv');
+          const pos = new THREE.Vector3(lx, ly, lz).applyMatrix4(mRot).add(origin);
+          const quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, rotY + ry, rz));
+          g.applyMatrix4(new THREE.Matrix4().compose(pos, quat, new THREE.Vector3(sx, sy, sz)));
+          sceneBatcher.add(g, mat);
+        }
+
+        // 1. Main Gothic Nave, Transept Cross-Wings & Semicircular Rear Apse
+        addPart(new THREE.BoxGeometry(0.38, 0.52, 0.64), ndStoneMat, 0, 0.26, 0.04);
+        addPart(new THREE.BoxGeometry(0.48, 0.50, 0.16), ndStoneMat, 0, 0.25, 0.06);
+
+        // Helper for exact axis-aligned pitched gable roofs
+        function createGableRoof(width, height, length) {
+          const shape = new THREE.Shape();
+          shape.moveTo(-width / 2, 0);
+          shape.lineTo(width / 2, 0);
+          shape.lineTo(0, height);
+          shape.closePath();
+          const geom = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
+          geom.translate(0, 0, -length / 2); // Center along Z
+          return geom;
+        }
+
+        // Nave pitched roof (aligned cleanly along local Z)
+        addPart(createGableRoof(0.39, 0.22, 0.64), ndRoofMat, 0, 0.52, 0.04);
+        // Transept pitched roof (rotated 90° around Y to run cleanly along local X)
+        addPart(createGableRoof(0.17, 0.15, 0.48), ndRoofMat, 0, 0.50, 0.06, 0, Math.PI / 2, 0);
+
+        // Thin snow line along the top nave ridge
+        addPart(new THREE.BoxGeometry(0.026, 0.014, 0.62), snowMat, 0, 0.74, 0.04);
+
+        // Semicircular apse at rear (+Z) + conical apse roof
+        addPart(new THREE.CylinderGeometry(0.188, 0.19, 0.52, 14, 1, false, -Math.PI / 2, Math.PI), ndStoneMat, 0, 0.26, 0.36);
+        addPart(new THREE.ConeGeometry(0.192, 0.22, 14, 1, false, -Math.PI / 2, Math.PI), ndRoofMat, 0, 0.63, 0.36);
+
+        // 2. Twin Iconic Bell Towers & Four Vertical Gothic Buttress Piers
+        for (const side of new Array(-1, 1)) {
+          const tx = side * 0.148;
+          // Main tower shaft
+          addPart(new THREE.BoxGeometry(0.155, 0.92, 0.18), ndStoneMat, tx, 0.46, -0.30);
+          // Stepped upper belfry setback
+          addPart(new THREE.BoxGeometry(0.142, 0.24, 0.165), ndTrimMat, tx, 0.80, -0.30);
+          // Ornate stone balustrade cornice & snowy flat tower roof
+          addPart(new THREE.BoxGeometry(0.178, 0.032, 0.20), ndTrimMat, tx, 0.925, -0.30);
+          addPart(new THREE.BoxGeometry(0.164, 0.022, 0.186), snowMat, tx, 0.95, -0.30);
+
+          // Twin narrow Gothic lancet belfry windows per tower
+          for (const sub of new Array(-0.032, 0.032)) {
+            addPart(new THREE.PlaneGeometry(0.026, 0.23), windowGlowMat, tx + sub, 0.73, -0.392);
+            addPart(new THREE.ConeGeometry(0.015, 0.035, 3), windowGlowMat, tx + sub, 0.86, -0.392);
+          }
+
+          // Corner turret spirelets flanking each tower
+          for (const corner of new Array(-0.082, 0.082)) {
+            addPart(new THREE.CylinderGeometry(0.003, 0.016, 0.09, 6), ndTrimMat, tx + corner, 0.97, -0.38);
+          }
+        }
+
+        // Four vertical facade buttress piers dividing the west front into three bays
+        for (const bx of new Array(-0.222, -0.072, 0.072, 0.222)) {
+          addPart(new THREE.BoxGeometry(0.028, 0.66, 0.045), ndTrimMat, bx, 0.33, -0.395);
+          addPart(new THREE.ConeGeometry(0.018, 0.055, 4), ndTrimMat, bx, 0.685, -0.395, 0, Math.PI / 4, 0);
+        }
+
+        // 3. Three Pointed-Gable Portals (Virgin, Last Judgment, St. Anne)
+        for (const px of new Array(-0.148, 0, 0.148)) {
+          const isCenter = px === 0;
+          const pW = isCenter ? 0.082 : 0.068;
+          const pH = isCenter ? 0.16 : 0.14;
+          addPart(new THREE.PlaneGeometry(pW, pH), windowGlowMat, px, pH / 2 + 0.01, -0.393);
+          // Pointed triangular Gothic gable hood over each portal
+          addPart(new THREE.CylinderGeometry(0.004, pW * 0.72, 0.085, 3), ndTrimMat, px, pH + 0.045, -0.396, 0, 0, 0, 1, 1, 0.35);
+        }
+
+        // 4. Gallery of Kings Horizontal Band & Openwork Upper Colonnade
+        addPart(new THREE.BoxGeometry(0.47, 0.042, 0.20), ndTrimMat, 0, 0.25, -0.30);
+        // Sculpted niche rhythm along Gallery of Kings
+        for (let k = -5; k <= 5; k++) {
+          addPart(new THREE.BoxGeometry(0.016, 0.032, 0.012), ndStoneMat, k * 0.038, 0.25, -0.402);
+        }
+
+        // Central Rose Window Bay (concentric stained glass rings + tracery frame)
+        addPart(new THREE.BoxGeometry(0.15, 0.64, 0.16), ndStoneMat, 0, 0.32, -0.30);
+        addPart(new THREE.CircleGeometry(0.082, 20), ndTrimMat, 0, 0.41, -0.382);
+        addPart(new THREE.CircleGeometry(0.072, 20), roseOuterMat, 0, 0.41, -0.384);
+        addPart(new THREE.CircleGeometry(0.038, 16), roseInnerMat, 0, 0.41, -0.386);
+        addPart(new THREE.CircleGeometry(0.014, 12), windowGlowMat, 0, 0.41, -0.388);
+
+        // Openwork Grand Gallery arcade linking the two towers at y = 0.56
+        addPart(new THREE.BoxGeometry(0.47, 0.026, 0.20), ndTrimMat, 0, 0.53, -0.30);
+        addPart(new THREE.BoxGeometry(0.47, 0.026, 0.20), ndTrimMat, 0, 0.63, -0.30);
+        for (let c = -5; c <= 5; c++) {
+          addPart(new THREE.CylinderGeometry(0.006, 0.007, 0.08, 6), ndTrimMat, c * 0.038, 0.58, -0.392);
+        }
+
+        // 5. Detailed Flying Buttresses & Pinnacles along Both Sides of the Nave
+        for (const side of new Array(-1, 1)) {
+          for (const bz of new Array(-0.10, 0.14, 0.28)) {
+            // Outer buttress pier + pinnacle spire
+            addPart(new THREE.BoxGeometry(0.042, 0.38, 0.042), ndTrimMat, side * 0.24, 0.19, bz);
+            addPart(new THREE.ConeGeometry(0.026, 0.08, 4), ndTrimMat, side * 0.24, 0.42, bz, 0, Math.PI / 4, 0);
+            // Upper & lower flyers arching into the nave wall
+            addPart(new THREE.BoxGeometry(0.11, 0.022, 0.026), ndStoneMat, side * 0.195, 0.37, bz, 0, 0, -side * 0.46);
+            addPart(new THREE.BoxGeometry(0.11, 0.020, 0.026), ndStoneMat, side * 0.195, 0.27, bz, 0, 0, -side * 0.46);
+          }
+        }
+
+        // 6. Iconic Viollet-le-Duc Octagonal Crossing Spire (Flèche, reaches ~1.10)
+        addPart(new THREE.CylinderGeometry(0.036, 0.046, 0.12, 8), ndRoofMat, 0, 0.72, 0.06);
+        addPart(new THREE.CylinderGeometry(0.004, 0.036, 0.36, 8), brassMat, 0, 0.95, 0.06);
+      }
+
+      addNotreDame(0.82, 0.78, -0.52);
 
       sceneBatcher.build(parisGroup, true, true);
 
@@ -1087,9 +1587,9 @@
         lastPointerX = e.clientX;
         lastPointerY = e.clientY;
         lastPointerTime = performance.now();
-        let lastDirX = 0;
-        let lastDirY = 0;
-        let reversals = 0;
+        lastDirX = 0;
+        lastDirY = 0;
+        reversals = 0;
       });
 
       window.addEventListener('pointerup', (e) => {
@@ -1775,7 +2275,13 @@
         const finaleActive = finaleQueue > 0 || fireworks.length > 0;
         const useZoomedCam = playing || finaleActive;
 
-        if (!userInteractingWithCam) {
+        // Reset manual zoom override only when switching between resting and playing modes
+        if (useZoomedCam !== lastAutoCamMode) {
+          userManualZoom = false;
+          lastAutoCamMode = useZoomedCam;
+        }
+
+        if (!userInteractingWithCam && !userManualZoom) {
           const desiredPos = useZoomedCam ? PLAY_CAM_POS : REST_CAM_POS;
           const desiredTarget = useZoomedCam ? PLAY_CAM_TARGET : REST_CAM_TARGET;
           const glideSpeed = useZoomedCam ? 2.2 : 0.85;
