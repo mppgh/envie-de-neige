@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paris Globe</title>
+  <link rel="icon" type="image/png" href="icons/favicon.png" />
+  <link rel="apple-touch-icon" href="icons/favicon.png" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #111b36 0%, #050811 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f8fafc;
+    }
+    #title-badge {
+        position: fixed;
+        top: 22px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-8px);
+        text-align: center;
+        pointer-events: none;
+        z-index: 10;
+        opacity: 0;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    #title-badge.visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+    #title-badge h1 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 500;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: #fde68a;
+        text-shadow: 0 2px 12px rgba(253, 230, 138, 0.35);
+    }
+    #title-badge p {
+        margin: 6px 0 0;
+        font-size: 0.8rem;
+        color: #94a3b8;
+        letter-spacing: 0.05em;
+    }
+    #ui-panel {
+        position: fixed;
+        bottom: calc(60px + env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+        width: max-content;
+        max-width: 96vw;
+        display: flex;
+        flex-wrap: nowrap;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        padding: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        z-index: 10;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    #ui-panel.visible {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(-50%) translateY(0);
+    }
+    #tap-hint {
+      position: fixed;
+      top: calc(28px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92vw;
+      max-width: 520px;
+      text-align: center;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      letter-spacing: 0.06em;
+      color: rgba(253, 230, 138, 0.72);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+      z-index: 9;
+      animation: hint-breathe 2.6s infinite ease-in-out;
+      transition: opacity 0.45s ease;
+    }
+    #tap-hint.dismissed {
+        opacity: 0;
+        animation: none;
+    }
+    @keyframes hint-breathe {
+        0%, 100% { opacity: 0.38; }
+        50% { opacity: 0.88; }
+    }
+    #upload-label {
+      width: 215px;
+      justify-content: flex-start;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    #upload-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    @media (max-width: 600px) {
+        #title-badge { width: 94vw; }
+        #title-badge h1 {
+          font-size: clamp(1.1rem, 5.2vw, 1.5rem);
+          letter-spacing: 0.08em;
+          white-space: nowrap;
+        }
+        #title-badge p { font-size: 0.8rem; }
+        #ui-panel { gap: 8px; }
+        .btn { height: 46px; }
+        .btn-icon { padding: 0 10px; }
+        .btn-icon img { width: 32px; height: 32px; }
+        #jukebox-btn img { width: 36px; height: 36px; }
+        #upload-label {
+          width: 195px;
+          padding: 0 12px;
+          font-size: 0.85rem;
+        }
+        #upload-label img { width: 22px; height: 22px; }
+    }
+      .btn {
+        appearance: none;
+        height: 52px; /* Uniform height for all buttons */
+        border: 1.5px solid rgba(253, 230, 138, 0.35);
+        background: rgba(30, 41, 59, 0.8);
+        color: #fef3c7;
+        padding: 0 18px;
+        border-radius: 999px;
+        font-size: 1.05rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .btn-icon {
+        padding: 0 14px;
+        border-radius: 999px;
+      }
+      .btn-icon img {
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+        display: block;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+        transition: transform 0.2s ease;
+      }
+      .btn-icon:hover img { transform: scale(1.08); }
+      .btn-icon.active img {
+        filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.85));
+      }
+      #upload-label img {
+        width: 28px;
+        height: 28px;
+        object-fit: contain;
+        display: block;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+      }
+      /* Unified crisp golden hover across ALL four buttons */
+      .btn:hover,
+      #jukebox-btn:hover,
+      #jukebox-btn.active:hover {
+        background: rgba(253, 230, 138, 0.24);
+        border: 1.5px solid #fde68a;
+        box-shadow: none;
+        transform: translateY(-1px);
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn.active {
+        background: linear-gradient(135deg, #d97706, #b45309);
+        border: 1.5px solid #fde68a;
+        color: #fff;
+        box-shadow: 0 0 15px rgba(245, 158, 11, 0.45);
+      }
+      /* Minimal, low-profile Jukebox button so the icon artwork stands out */
+      #jukebox-btn {
+        padding: 0 12px;
+        background: rgba(15, 23, 42, 0.25);
+        border: 1.5px solid rgba(253, 230, 138, 0.35);
+        box-shadow: none;
+      }
+      #jukebox-btn img {
+        width: 38px;
+        height: 38px;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+      }
+      #jukebox-btn:hover img {
+        filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.8)) brightness(1.08);
+        transform: scale(1.08);
+      }
+      #jukebox-btn.active {
+        background: rgba(253, 224, 71, 0.14);
+        border: 1.5px solid rgba(253, 224, 71, 0.8);
+        box-shadow: none;
+      }
+      #jukebox-btn.active img {
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75)) brightness(1.06);
+        transform: scale(1.04);
+      }
+    #audio-upload { display: none; }
+  </style>
+</head>
+<body>
+  <div id="title-badge">
+    <h1>Envie de Neige</h1>
+    <p id="subtitle-date">Agite la boule pour avoir de la neige à Paris !</p>
+  </div>
+  
+  <p id="tap-hint">Touche l'écran pour afficher les boutons<br>ou les faire disparaitre</p>
+  
+  <audio id="bg-music" preload="auto"></audio>
+
+  <div id="ui-panel">
+    <button id="shake-btn" class="btn btn-icon" title="Secouer la boule" aria-label="Secouer la boule">
+      <img src="icons/snowflake.png" width="44" height="44" alt="Secouer la boule" />
+    </button>
+    
+    <button id="jukebox-btn" class="btn btn-icon" title="Jukebox" aria-label="Jukebox">
+      <img src="icons/jukebox.png" width="44" height="44" alt="Jukebox" />
+    </button>
+
+    <button id="stop-btn" class="btn btn-icon" title="Final & Feux d'artifice" aria-label="Final & Feux d'artifice">
+      <img src="icons/fireworks.png" width="44" height="44" alt="Final & Feux d'artifice" />
+    </button>
+    <label for="audio-upload" class="btn" id="upload-label">
+      <img src="icons/music.png" width="28" height="28" alt="" />
+      <span id="upload-text">Load Songs</span>
+    </label>
+    <input type="file" id="audio-upload" accept="audio/mp3,audio/*" multiple />
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+    const dateEl = document.getElementById('subtitle-date');
+    if (dateEl) {
+      const frenchDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(new Date());
+      dateEl.textContent = `Agite la boule ce ${frenchDate} !`;
+    }
+
+    function createGeometryBatcher() {
+      const buckets = new Map();
+      const dummy = new THREE.Object3D();
+
+      return {
+        add(geom, mat, pos = null, rot = null, scale = null) {
+          const g = geom.index ? geom.toNonIndexed() : geom.clone();
+          if (g.attributes.uv) g.deleteAttribute('uv');
+          if (pos || rot || scale) {
+            dummy.position.set(pos ? pos[0] : 0, pos ? pos[1] : 0, pos ? pos[2] : 0);
+            dummy.rotation.set(rot ? rot[0] : 0, rot ? rot[1] : 0, rot ? rot[2] : 0);
+            dummy.scale.set(scale ? scale[0] : 1, scale ? scale[1] : 1, scale ? scale[2] : 1);
+            dummy.updateMatrix();
+            g.applyMatrix4(dummy.matrix);
+          }
+          if (!buckets.has(mat)) buckets.set(mat, []);
+          buckets.get(mat).push(g);
+        },
+        addStrut(p1, p2, rTop, rBot, mat) {
+          const dir = new THREE.Vector3().subVectors(p2, p1);
+          const len = dir.length();
+          const radialSegs = isMobile ? 5 : 7;
+          const geom = new THREE.CylinderGeometry(rTop, rBot, len, radialSegs, 1, true).toNonIndexed();
+          if (geom.attributes.uv) geom.deleteAttribute('uv');
+          const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+          const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+          const m = new THREE.Matrix4().compose(mid, quat, new THREE.Vector3(1, 1, 1));
+          geom.applyMatrix4(m);
+          if (!buckets.has(mat)) buckets.set(mat, []);
+          buckets.get(mat).push(geom);
+        },
+        build(parent, castShadow = false, receiveShadow = false) {
+          for (const [mat, list] of buckets.entries()) {
+            const merged = mergeGeometries(list, false);
+            for (let i = 0; i < list.length; i++) list[i].dispose();
+            const mesh = new THREE.Mesh(merged, mat);
+            mesh.castShadow = castShadow;
+            mesh.receiveShadow = receiveShadow;
+            parent.add(mesh);
+          }
+          buckets.clear();
+        }
+      };
+    }
+      // ==========================================
+      // 1. SCENE, RENDERER, CAMERA & LIGHTING
+      // ==========================================
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x070b19, 0.045);
+
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 2.56, 13.69);
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: !isMobile,
+        alpha: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = isMobile ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+      document.body.appendChild(renderer.domElement);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.minDistance = 4.2;
+      controls.maxDistance = 20;
+      controls.maxPolarAngle = Math.PI * 0.62;
+      controls.target.set(0, -0.35, 0);
+
+      const REST_CAM_POS = new THREE.Vector3(0, 2.56, 13.69);
+      const REST_CAM_TARGET = new THREE.Vector3(0, -0.35, 0);
+      const PLAY_CAM_POS = new THREE.Vector3(-1.85, 2.99, 8.97);
+      const PLAY_CAM_TARGET = new THREE.Vector3(0, -0.52, 0);
+
+      let userInteractingWithCam = false;
+      controls.addEventListener('start', () => { userInteractingWithCam = true; });
+      controls.addEventListener('end', () => { userInteractingWithCam = false; });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const ambientLight = new THREE.AmbientLight(0x475569, 1.35);
+      scene.add(ambientLight);
+
+      const moonLight = new THREE.DirectionalLight(0xcbd5e1, 2.2);
+      moonLight.position.set(5, 8, 6);
+      moonLight.castShadow = true;
+      const shadowRes = isMobile ? 512 : 1024;
+      moonLight.shadow.mapSize.set(shadowRes, shadowRes);
+      moonLight.shadow.camera.near = 1;
+      moonLight.shadow.camera.far = 25;
+      const d = 3.5;
+      moonLight.shadow.camera.left = -d;
+      moonLight.shadow.camera.right = d;
+      moonLight.shadow.camera.top = d;
+      moonLight.shadow.camera.bottom = -d;
+      moonLight.shadow.bias = -0.001;
+      scene.add(moonLight);
+
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+      rimLight.position.set(-5, 3, -5);
+      scene.add(rimLight);
+
+      // ==========================================
+      // 2. GLOBE, PEDESTAL BASE & WIND-UP KEY
+      // ==========================================
+      const globeGroup = new THREE.Group();
+      globeGroup.rotation.y = Math.PI;
+      scene.add(globeGroup);
+
+      const GLOBE_RADIUS = 2.2;
+      const GROUND_Y = -1.62;
+
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x26140c, roughness: 0.25, metalness: 0.1 });
+      const brassMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.22, metalness: 0.88 });
+
+      const baseBatcher = createGeometryBatcher();
+      const cylSegs = isMobile ? 40 : 64;
+      baseBatcher.add(new THREE.CylinderGeometry(1.95, 2.28, 0.85, cylSegs), woodMat, [0, -2.28, 0]);
+      baseBatcher.add(new THREE.CylinderGeometry(2.32, 2.42, 0.22, cylSegs), woodMat, [0, -2.78, 0]);
+      baseBatcher.add(new THREE.TorusGeometry(1.93, 0.055, 14, cylSegs), brassMat, [0, -1.86, 0], [Math.PI / 2, 0, 0]);
+      baseBatcher.add(new THREE.TorusGeometry(2.3, 0.045, 14, cylSegs), brassMat, [0, -2.68, 0], [Math.PI / 2, 0, 0]);
+      baseBatcher.build(globeGroup, false, true);
+
+      const windUpKey = new THREE.Group();
+      windUpKey.position.set(0, -2.28, -2.12);
+      const keyBatcher = createGeometryBatcher();
+      keyBatcher.add(new THREE.CylinderGeometry(0.14, 0.16, 0.12, 18), brassMat, null, [Math.PI / 2, 0, 0]);
+      keyBatcher.add(new THREE.CylinderGeometry(0.055, 0.055, 0.55, 14), brassMat, [0, 0, -0.25], [Math.PI / 2, 0, 0]);
+      keyBatcher.add(new THREE.TorusGeometry(0.18, 0.042, 12, 24), brassMat, [-0.17, 0.06, -0.52], null, [1.15, 0.85, 1]);
+      keyBatcher.add(new THREE.TorusGeometry(0.18, 0.042, 12, 24), brassMat, [0.17, 0.06, -0.52], null, [1.15, 0.85, 1]);
+      keyBatcher.add(new THREE.SphereGeometry(0.075, 12, 12), brassMat, [0, 0, -0.52]);
+      keyBatcher.build(windUpKey);
+      globeGroup.add(windUpKey);
+
+      const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85, metalness: 0.02 });
+      const groundRadius = Math.sqrt(GLOBE_RADIUS * GLOBE_RADIUS - GROUND_Y * GROUND_Y) - 0.02;
+
+      const snowCap = new THREE.Mesh(
+        new THREE.SphereGeometry(GLOBE_RADIUS - 0.03, isMobile ? 32 : 48, isMobile ? 16 : 24, 0, Math.PI * 2, Math.PI * 0.72, Math.PI * 0.28),
+        snowMat
+      );
+      snowCap.receiveShadow = true;
+      globeGroup.add(snowCap);
+
+      const snowFloor = new THREE.Mesh(
+        new THREE.CylinderGeometry(groundRadius, groundRadius * 0.92, 0.14, isMobile ? 32 : 48),
+        snowMat
+      );
+      snowFloor.position.y = GROUND_Y - 0.04;
+      snowFloor.receiveShadow = true;
+      globeGroup.add(snowFloor);
+
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe0f2fe,
+        transparent: true,
+        opacity: 0.16,
+        roughness: 0.05,
+        metalness: 0.05,
+        ior: 1.48,
+        reflectivity: 1.0,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.04,
+        depthWrite: false
+      });
+
+      const glassSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(GLOBE_RADIUS, isMobile ? 40 : 64, isMobile ? 40 : 64),
+        glassMat
+      );
+      glassSphere.renderOrder = 10;
+      globeGroup.add(glassSphere);
+      // ==========================================
+      // 3. PROCEDURAL PARIS SCENE & EIFFEL TOWER
+      // ==========================================
+      const parisGroup = new THREE.Group();
+      globeGroup.add(parisGroup);
+
+      const towerGroup = new THREE.Group();
+      towerGroup.position.y = GROUND_Y;
+
+      const stoneBaseMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 });
+      const bronzeIronMat = new THREE.MeshStandardMaterial({
+        color: 0x4a3b32,
+        roughness: 0.42,
+        metalness: 0.78
+      });
+
+      const towerBatcher = createGeometryBatcher();
+
+      function getTowerHalfWidth(y) {
+        const t = Math.min(1, Math.max(0, y / 2.75));
+        return 0.052 + 0.59 * Math.pow(1 - t, 2.35);
+      }
+
+      function getInnerHalfWidth(y) {
+        const t = Math.min(1, Math.max(0, y / 2.75));
+        const thickness = 0.095 * Math.pow(1 - t, 1.4) + 0.012;
+        return Math.max(0.015, getTowerHalfWidth(y) - thickness);
+      }
+
+      const quadSigns = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+
+      const baseW = getTowerHalfWidth(0);
+      const pierGeom = new THREE.BoxGeometry(0.18, 0.09, 0.18);
+      for (let c = 0; c < 4; c++) {
+        const [sx, sz] = quadSigns[c];
+        towerBatcher.add(pierGeom, stoneBaseMat, [sx * (baseW - 0.04), 0.03, sz * (baseW - 0.04)]);
+      }
+
+      const tiers = 16;
+      const maxLatticeY = 2.72;
+
+      for (let i = 0; i < tiers; i++) {
+        const y0 = (i / tiers) * maxLatticeY;
+        const y1 = ((i + 1) / tiers) * maxLatticeY;
+        const w0 = getTowerHalfWidth(y0);
+        const w1 = getTowerHalfWidth(y1);
+        const iw0 = getInnerHalfWidth(y0);
+        const iw1 = getInnerHalfWidth(y1);
+
+        const chordR = 0.014 * (1 - (i / tiers) * 0.55);
+        const braceR = 0.0055 * (1 - (i / tiers) * 0.45);
+
+        for (let c = 0; c < 4; c++) {
+          const [sx, sz] = quadSigns[c];
+          const [nx, nz] = quadSigns[(c + 1) % 4];
+
+          const out0 = new THREE.Vector3(sx * w0, y0, sz * w0);
+          const out1 = new THREE.Vector3(sx * w1, y1, sz * w1);
+          const in0 = new THREE.Vector3(sx * iw0, y0, sz * iw0);
+          const in1 = new THREE.Vector3(sx * iw1, y1, sz * iw1);
+
+          towerBatcher.addStrut(out0, out1, chordR, chordR, bronzeIronMat);
+          towerBatcher.addStrut(in0, in1, chordR * 0.85, chordR * 0.85, bronzeIronMat);
+          towerBatcher.addStrut(out1, in1, braceR, braceR, bronzeIronMat);
+          towerBatcher.addStrut(out0, in1, braceR * 0.85, braceR * 0.85, bronzeIronMat);
+
+          const nextOut0 = new THREE.Vector3(nx * w0, y0, nz * w0);
+          const nextOut1 = new THREE.Vector3(nx * w1, y1, nz * w1);
+
+          if (y0 >= 0.65) {
+            towerBatcher.addStrut(out1, nextOut1, braceR * 1.1, braceR * 1.1, bronzeIronMat);
+            towerBatcher.addStrut(out0, nextOut1, braceR, braceR, bronzeIronMat);
+            towerBatcher.addStrut(nextOut0, out1, braceR, braceR, bronzeIronMat);
+          } else if (i === 3) {
+            towerBatcher.addStrut(out1, nextOut1, 0.012, 0.012, bronzeIronMat);
+          }
+        }
+      }
+
+      const archY = 0.06;
+      const archDeckY = 0.68;
+      const archSpan = getTowerHalfWidth(0.28) * 1.55;
+      const archRadius = archSpan * 0.52;
+      const archSegments = isMobile ? 10 : 14;
+
+      for (let c = 0; c < 4; c++) {
+        const rotY = (c * Math.PI) / 2;
+        const rotMat = new THREE.Matrix4().makeRotationY(rotY);
+        const zOffset = getTowerHalfWidth(0.32) * 0.92;
+
+        for (let s = 0; s < archSegments; s++) {
+          const a0 = (s / archSegments) * Math.PI;
+          const a1 = ((s + 1) / archSegments) * Math.PI;
+
+          const p0 = new THREE.Vector3(Math.cos(a0) * archRadius, archY + Math.sin(a0) * (archRadius * 0.88), zOffset).applyMatrix4(rotMat);
+          const p1 = new THREE.Vector3(Math.cos(a1) * archRadius, archY + Math.sin(a1) * (archRadius * 0.88), zOffset).applyMatrix4(rotMat);
+
+          towerBatcher.addStrut(p0, p1, 0.011, 0.011, bronzeIronMat);
+
+          if (s > 0 && s < archSegments) {
+            const topPt = new THREE.Vector3(Math.cos(a0) * archRadius, archDeckY, zOffset * 0.86).applyMatrix4(rotMat);
+            towerBatcher.addStrut(p0, topPt, 0.0045, 0.0045, bronzeIronMat);
+          }
+        }
+      }
+
+      function addObservationDeck(y, halfSize, height) {
+        towerBatcher.add(new THREE.BoxGeometry(halfSize * 2, height, halfSize * 2), bronzeIronMat, [0, y, 0]);
+        const overhang = halfSize * 2.16;
+        towerBatcher.add(new THREE.BoxGeometry(overhang, height * 0.35, overhang), bronzeIronMat, [0, y + height * 0.45, 0]);
+
+        const railH = 0.032;
+        const rHalf = overhang * 0.49;
+        const ry = y + height * 0.62 + railH;
+        const cornersRail = [
+          new THREE.Vector3(-rHalf, ry, -rHalf),
+          new THREE.Vector3(rHalf, ry, -rHalf),
+          new THREE.Vector3(rHalf, ry, rHalf),
+          new THREE.Vector3(-rHalf, ry, rHalf)
+        ];
+        for (let i = 0; i < 4; i++) {
+          towerBatcher.addStrut(cornersRail[i], cornersRail[(i + 1) % 4], 0.0035, 0.0035, bronzeIronMat);
+        }
+      }
+
+      addObservationDeck(0.68, getTowerHalfWidth(0.68) * 1.08, 0.068);
+      addObservationDeck(1.48, getTowerHalfWidth(1.48) * 1.15, 0.055);
+      addObservationDeck(2.68, 0.088, 0.075);
+
+      towerBatcher.add(new THREE.CylinderGeometry(0.052, 0.072, 0.11, 14), bronzeIronMat, [0, 2.77, 0]);
+      towerBatcher.add(new THREE.SphereGeometry(0.052, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), bronzeIronMat, [0, 2.825, 0]);
+      towerBatcher.add(new THREE.CylinderGeometry(0.004, 0.024, 0.38, 10), bronzeIronMat, [0, 3.04, 0]);
+
+      towerBatcher.build(towerGroup, true, true);
+
+      const beacon = new THREE.Mesh(
+        new THREE.SphereGeometry(0.022, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+      );
+      beacon.position.y = 3.24;
+      towerGroup.add(beacon);
+
+      const towerGlow = new THREE.PointLight(0xfbbf24, 3.4, 4.5);
+      towerGlow.position.set(0, 1.15, 0);
+      towerGroup.add(towerGlow);
+
+      const SPARKLE_COUNT = 72;
+      const sparkleGeom = new THREE.SphereGeometry(0.015, 6, 6);
+      const sparkleMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const sparkleInstanced = new THREE.InstancedMesh(sparkleGeom, sparkleMat, SPARKLE_COUNT);
+      const sparkleData = [];
+      const dummySparkle = new THREE.Object3D();
+      const baseSparkleColor = new THREE.Color(0xfef3c7);
+      const tempSparkleColor = new THREE.Color();
+
+      for (let i = 0; i < SPARKLE_COUNT; i++) {
+        const t = (i + 0.5) / SPARKLE_COUNT;
+        const y = 0.1 + t * 2.58;
+        const spread = getTowerHalfWidth(y) * 1.03;
+        const angle = i * 2.39996;
+        const sx = Math.cos(angle) * spread;
+        const sz = Math.sin(angle) * spread;
+
+        dummySparkle.position.set(sx, y, sz);
+        dummySparkle.updateMatrix();
+        sparkleInstanced.setMatrixAt(i, dummySparkle.matrix);
+        sparkleInstanced.setColorAt(i, baseSparkleColor);
+
+        sparkleData.push({
+          x: sx,
+          y: y,
+          z: sz,
+          phase: Math.random() * Math.PI * 2,
+          speed: 5 + Math.random() * 7
+        });
+      }
+      sparkleInstanced.instanceMatrix.needsUpdate = true;
+      if (sparkleInstanced.instanceColor) sparkleInstanced.instanceColor.needsUpdate = true;
+      towerGroup.add(sparkleInstanced);
+
+      parisGroup.add(towerGroup);
+      // ==========================================
+      // CHAMP DE MARS, HAUSSMANN BUILDINGS, LAMPS & TREES
+      // ==========================================
+      const sceneBatcher = createGeometryBatcher();
+      const pathMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9 });
+      const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x1e3a2f, roughness: 0.85 });
+
+      sceneBatcher.add(new THREE.BoxGeometry(0.42, 0.015, 2.75), pathMat, [0, GROUND_Y + 0.008, 0]);
+      sceneBatcher.add(new THREE.BoxGeometry(2.75, 0.015, 0.36), pathMat, [0, GROUND_Y + 0.008, 0]);
+
+      function addSnowHedge(x, z, w, d) {
+        sceneBatcher.add(new THREE.BoxGeometry(w, 0.065, d), hedgeMat, [x, GROUND_Y + 0.032, z]);
+        sceneBatcher.add(new THREE.BoxGeometry(w * 1.02, 0.022, d * 1.02), snowMat, [x, GROUND_Y + 0.07, z]);
+      }
+
+      addSnowHedge(-0.32, 0.78, 0.06, 0.62);
+      addSnowHedge(0.32, 0.78, 0.06, 0.62);
+      addSnowHedge(-0.32, -0.78, 0.06, 0.62);
+      addSnowHedge(0.32, -0.78, 0.06, 0.62);
+
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc8, roughness: 0.72 });
+      const corniceMat = new THREE.MeshStandardMaterial({ color: 0xd6c8b0, roughness: 0.65 });
+      const mansardMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.25 });
+      const balconyIronMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.85 });
+      const windowGlowMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+      const chimneyMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.8 });
+
+      function addHaussmannBuilding(x, z, w, h, d, rotY) {
+        const mRot = new THREE.Matrix4().makeRotationY(rotY);
+        const origin = new THREE.Vector3(x, GROUND_Y, z);
+
+        function addLocal(geom, mat, lx, ly, lz, lrotY = 0, sx = 1, sy = 1, sz = 1) {
+          const g = geom.index ? geom.toNonIndexed() : geom.clone();
+          if (g.attributes.uv) g.deleteAttribute('uv');
+          const localPos = new THREE.Vector3(lx, ly, lz).applyMatrix4(mRot).add(origin);
+          const quat = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rotY + lrotY, 0));
+          const mat4 = new THREE.Matrix4().compose(localPos, quat, new THREE.Vector3(sx, sy, sz));
+          g.applyMatrix4(mat4);
+          sceneBatcher.add(g, mat);
+        }
+
+        addLocal(new THREE.BoxGeometry(w, h, d), stoneMat, 0, h / 2, 0);
+        addLocal(new THREE.BoxGeometry(w + 0.02, 0.02, d + 0.02), corniceMat, 0, h * 0.34, 0);
+        addLocal(new THREE.BoxGeometry(w + 0.035, 0.026, d + 0.035), corniceMat, 0, h, 0);
+
+        const roofH = 0.15;
+        addLocal(new THREE.CylinderGeometry(w * 0.52, w * 0.68, roofH, 4), mansardMat, 0, h + roofH / 2, 0, Math.PI / 4, 1, 1, d / w);
+        addLocal(new THREE.BoxGeometry(w * 0.72, 0.024, d * 0.72), snowMat, 0, h + roofH + 0.008, 0);
+
+        for (const side of [-1, 1]) {
+          addLocal(new THREE.BoxGeometry(0.045, 0.09, 0.045), chimneyMat, side * (w * 0.32), h + roofH + 0.03, 0);
+        }
+
+        const winGeom = new THREE.PlaneGeometry(0.046, 0.085);
+        for (let row = 0; row < 2; row++) {
+          const wy = h * (0.24 + row * 0.42);
+          if (row === 1) {
+            addLocal(new THREE.BoxGeometry(w * 0.96, 0.012, 0.035), corniceMat, 0, wy - 0.045, d / 2 + 0.016);
+            addLocal(new THREE.BoxGeometry(w * 0.96, 0.024, 0.006), balconyIronMat, 0, wy - 0.028, d / 2 + 0.03);
+          }
+          for (let col = -1; col <= 1; col++) {
+            addLocal(winGeom, windowGlowMat, col * (w * 0.28), wy, d / 2 + 0.003);
+          }
+        }
+
+        for (let col = -1; col <= 1; col += 2) {
+          addLocal(new THREE.BoxGeometry(0.048, 0.065, 0.045), stoneMat, col * (w * 0.22), h + 0.055, d * 0.42);
+          addLocal(new THREE.PlaneGeometry(0.03, 0.042), windowGlowMat, col * (w * 0.22), h + 0.055, d * 0.42 + 0.024);
+        }
+      }
+
+      addHaussmannBuilding(-1.05, -0.52, 0.46, 0.5, 0.36, 0.48);
+      addHaussmannBuilding(1.08, -0.45, 0.48, 0.46, 0.36, -0.52);
+      addHaussmannBuilding(-0.82, 0.78, 0.42, 0.42, 0.32, 2.32);
+      addHaussmannBuilding(0.86, 0.74, 0.44, 0.48, 0.34, -2.25);
+
+      const lampPostMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.8 });
+      const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+
+      function addStreetlamp(x, z) {
+        sceneBatcher.add(new THREE.CylinderGeometry(0.011, 0.02, 0.35, 6), lampPostMat, [x, GROUND_Y + 0.175, z]);
+        sceneBatcher.add(new THREE.SphereGeometry(0.032, 8, 8), lampBulbMat, [x, GROUND_Y + 0.37, z]);
+      }
+
+      addStreetlamp(-0.26, 0.52);
+      addStreetlamp(0.26, 0.52);
+      addStreetlamp(-0.26, -0.52);
+      addStreetlamp(0.26, -0.52);
+      addStreetlamp(-0.68, 0.22);
+      addStreetlamp(0.68, 0.22);
+
+      function addWinterTree(x, z, scale = 1) {
+        sceneBatcher.add(new THREE.CylinderGeometry(0.015 * scale, 0.028 * scale, 0.25 * scale, 6), woodMat, [x, GROUND_Y + 0.12 * scale, z]);
+        sceneBatcher.add(new THREE.DodecahedronGeometry(0.13 * scale, 1), snowMat, [x, GROUND_Y + 0.28 * scale, z]);
+        sceneBatcher.add(new THREE.DodecahedronGeometry(0.095 * scale, 1), snowMat, [x + 0.05 * scale, GROUND_Y + 0.38 * scale, z + 0.02 * scale]);
+      }
+
+      addWinterTree(-1.14, 0.2, 1.05);
+      addWinterTree(1.14, 0.18, 0.95);
+      addWinterTree(-0.55, -1.05, 1.0);
+      addWinterTree(0.55, -1.05, 1.05);
+
+      sceneBatcher.build(parisGroup, true, true);
+
+      // ==========================================
+      // 4. SNOW PARTICLES
+      // ==========================================
+      const SNOW_COUNT = isMobile ? 900 : 1500;
+      const MAX_R = GLOBE_RADIUS - 0.12;
+      const MIN_Y = GROUND_Y + 0.03;
+
+      const snowPositions = new Float32Array(SNOW_COUNT * 3);
+      const snowVelocities = [];
+
+      for (let i = 0; i < SNOW_COUNT; i++) {
+        const r = Math.sqrt(Math.random()) * (groundRadius - 0.08);
+        const theta = Math.random() * Math.PI * 2;
+        snowPositions[i * 3] = Math.cos(theta) * r;
+        snowPositions[i * 3 + 1] = MIN_Y + Math.random() * 0.04;
+        snowPositions[i * 3 + 2] = Math.sin(theta) * r;
+
+        snowVelocities.push({
+          vx: 0,
+          vy: 0,
+          vz: 0,
+          driftPhase: Math.random() * Math.PI * 2,
+          fallSpeed: 0.22 + Math.random() * 0.25
+        });
+      }
+
+      const spriteCanvas = document.createElement('canvas');
+      spriteCanvas.width = 32;
+      spriteCanvas.height = 32;
+      const ctx = spriteCanvas.getContext('2d');
+      const grad = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      grad.addColorStop(0.5, 'rgba(255, 255, 255, 0.8)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 32, 32);
+      const snowTexture = new THREE.CanvasTexture(spriteCanvas);
+
+      const snowGeom = new THREE.BufferGeometry();
+      snowGeom.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+
+      const snowParticleMat = new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: isMobile ? 0.065 : 0.055,
+        map: snowTexture,
+        transparent: true,
+        opacity: 0.92,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const snowSystem = new THREE.Points(snowGeom, snowParticleMat);
+      globeGroup.add(snowSystem);
+      // ==========================================
+      // ROTATING PLAYLIST & SHAKE CONTROLLER
+      // ==========================================
+      const shakeBtn = document.getElementById('shake-btn');
+      const audioUpload = document.getElementById('audio-upload');
+      const uploadText = document.getElementById('upload-text');
+      const bgMusic = document.getElementById('bg-music');
+
+      let playlist = [
+        { name: 'Paris is magic', url: 'audio/Paris is magic.mp3' },
+        { name: 'Paris sera toujours Paris', url: 'audio/Paris sera toujours Paris.mp3' },
+        { name: 'Il est cinq heures Paris s\'eveille', url: 'audio/Il est cinq heures Paris s\'eveille.mp3' },
+        { name: 'Paname rend fou', url: 'audio/Paname rend fou.mp3' },
+        { name: 'Paris Tropical', url: 'audio/Paris Tropical.mp3' },
+        { name: 'Paris', url: 'audio/Paris.mp3' }
+      ];
+
+      let failedAttempts = 0;
+      bgMusic.addEventListener('error', () => {
+        failedAttempts++;
+        if (failedAttempts < playlist.length) {
+          playNextTrack(0.5);
+        } else {
+          isDancing = false;
+          uploadText.textContent = 'Load Songs';
+        }
+      });
+
+      bgMusic.addEventListener('playing', () => { failedAttempts = 0; });
+
+      let currentTrackIndex = -1;
+      let nextTrackIndex = 0;
+      let shuffleBag = [];
+      let isDancing = false;
+      let shakeBurst = 0;
+
+      function refillShuffleBag(excludeIndex = -1) {
+        shuffleBag = [];
+        for (let i = 0; i < playlist.length; i++) shuffleBag.push(i);
+
+        for (let i = shuffleBag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = shuffleBag[i];
+          shuffleBag[i] = shuffleBag[j];
+          shuffleBag[j] = temp;
+        }
+
+        if (playlist.length > 1 && shuffleBag[0] === excludeIndex) {
+          const swapIdx = 1 + Math.floor(Math.random() * (shuffleBag.length - 1));
+          const first = shuffleBag[0];
+          shuffleBag[0] = shuffleBag[swapIdx];
+          shuffleBag[swapIdx] = first;
+        }
+      }
+
+      function drawNextFromBag(excludeIndex = -1) {
+        if (playlist.length === 0) return -1;
+        if (shuffleBag.length === 0) refillShuffleBag(excludeIndex);
+        return shuffleBag.shift();
+      }
+
+      function formatSongName(name) {
+        const clean = name.replace(/\.[^/.]+$/, '');
+        return clean.length > 20 ? clean.slice(0, 17) + '...' : clean;
+      }
+
+      function updateUploadLabel() {
+        if (playlist.length === 0) {
+          uploadText.textContent = 'Load Songs';
+          return;
+        }
+
+        const isPausedMidSong = bgMusic.paused && !bgMusic.ended && bgMusic.currentTime > 0;
+        if ((isDancing && !bgMusic.ended) || isPausedMidSong) {
+          const current = playlist[currentTrackIndex];
+          if (current) {
+            uploadText.textContent = formatSongName(current.name);
+            return;
+          }
+        }
+
+        if (nextTrackIndex < 0 || nextTrackIndex >= playlist.length) {
+          nextTrackIndex = drawNextFromBag(currentTrackIndex);
+        }
+        const next = playlist[nextTrackIndex];
+        if (next) uploadText.textContent = formatSongName(next.name);
+      }
+
+      refillShuffleBag(0);
+      const firstPos = shuffleBag.indexOf(0);
+      if (firstPos !== -1) shuffleBag.splice(firstPos, 1);
+      nextTrackIndex = 0;
+      updateUploadLabel();
+
+      function swirlSnow(impulse = 1.0) {
+        shakeBurst = Math.max(shakeBurst, impulse);
+        for (let i = 0; i < SNOW_COUNT; i++) {
+          const v = snowVelocities[i];
+          const x = snowPositions[i * 3];
+          const z = snowPositions[i * 3 + 2];
+          v.vy = (1.3 + Math.random() * 2.4) * impulse;
+          v.vx += (-z * 1.4 + (Math.random() - 0.5) * 1.8) * impulse;
+          v.vz += (x * 1.4 + (Math.random() - 0.5) * 1.8) * impulse;
+        }
+      }
+
+      function playNextTrack(impulse = 1.0) {
+        phoneImpulseX = 0;
+        phoneImpulseZ = 0;
+        swirlSnow(impulse);
+        if (playlist.length === 0) return;
+
+        if (nextTrackIndex < 0 || nextTrackIndex >= playlist.length) {
+          nextTrackIndex = drawNextFromBag(currentTrackIndex);
+        }
+        currentTrackIndex = nextTrackIndex;
+        nextTrackIndex = drawNextFromBag(currentTrackIndex);
+
+        const track = playlist[currentTrackIndex];
+        bgMusic.src = track.url;
+        bgMusic.currentTime = 0;
+        bgMusic.volume = 1.0;
+        finaleTriggered = false;
+        bannerVisible = false;
+        isDancing = true;
+
+        updateUploadLabel();
+
+        bgMusic.play().catch(() => {
+          isDancing = false;
+          updateUploadLabel();
+        });
+      }
+      
+      function resumeOrPlayNextTrack(impulse = 1.0) {
+        const isPausedMidSong = bgMusic.src && bgMusic.paused && !bgMusic.ended && bgMusic.currentTime > 0;
+        if (isPausedMidSong) {
+          phoneImpulseX = 0;
+          phoneImpulseZ = 0;
+          swirlSnow(impulse);
+          bgMusic.play().then(() => {
+            isDancing = true;
+            updateUploadLabel();
+          }).catch(() => {
+            isDancing = false;
+            updateUploadLabel();
+          });
+        } else {
+          playNextTrack(impulse);
+        }
+      }
+
+      bgMusic.addEventListener('ended', () => {
+        isDancing = false;
+        shakeBurst = 0;
+        updateUploadLabel();
+
+        if (jukeboxMode) {
+          setTimeout(() => {
+            if (jukeboxMode) playNextTrack(1.0);
+          }, 1200);
+        }
+      });
+
+      bgMusic.addEventListener('pause', () => {
+        if (bgMusic.ended || bgMusic.currentTime === 0) isDancing = false;
+      });
+
+      shakeBtn.addEventListener('click', () => playNextTrack(1.0));
+
+      const stopBtn = document.getElementById('stop-btn');
+      const jukeboxBtn = document.getElementById('jukebox-btn');
+      let jukeboxMode = false;
+
+      function setJukeboxState(enabled) {
+        jukeboxMode = enabled;
+        jukeboxBtn.classList.toggle('active', jukeboxMode);
+      }
+
+      setJukeboxState(true);
+
+      jukeboxBtn.addEventListener('click', () => {
+        if (!jukeboxMode) {
+          setJukeboxState(true);
+          if (bgMusic.src && bgMusic.paused && !bgMusic.ended && bgMusic.currentTime > 0) {
+            swirlSnow(0.75);
+            bgMusic.play().then(() => {
+              isDancing = true;
+              updateUploadLabel();
+            }).catch(() => {
+              isDancing = false;
+              updateUploadLabel();
+            });
+          } else if (!isDancing || bgMusic.paused || bgMusic.ended) {
+            playNextTrack(1.0);
+          }
+        } else {
+          setJukeboxState(false);
+          bgMusic.pause();
+          isDancing = false;
+          shakeBurst = 0;
+          updateUploadLabel();
+        }
+      });
+
+      stopBtn.addEventListener('click', () => {
+        setJukeboxState(false);
+        bgMusic.pause();
+        isDancing = false;
+        shakeBurst = 0;
+        updateUploadLabel();
+
+        bannerVisible = false;
+        bannerFade = 0;
+        finaleTriggered = true;
+        triggerFireworkFinale();
+      });
+
+      audioUpload.addEventListener('change', (e) => {
+        const files = e.target.files;
+        if (!files || files.length === 0) return;
+
+        for (let i = 0; i < playlist.length; i++) {
+          if (playlist[i].url.startsWith('blob:')) {
+            URL.revokeObjectURL(playlist[i].url);
+          }
+        }
+
+        playlist = [];
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          playlist.push({ name: f.name, url: URL.createObjectURL(f) });
+        }
+        shuffleBag = [];
+        currentTrackIndex = -1;
+        nextTrackIndex = drawNextFromBag(-1);
+        playNextTrack(1.0);
+      });
+
+      // Pointer / Touch Drag Shake Detection
+      let isPointerDown = false;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+      let lastPointerTime = 0;
+      let lastShakeTrigger = 0;
+      let audioUnlocked = false;
+
+      function unlockAudioAndMotion() {
+          // 1. Unlock HTML5 Audio on first user tap so phone-shake can start music later
+        if (!audioUnlocked) {
+          audioUnlocked = true;
+          bgMusic.muted = true;
+          bgMusic.play().then(() => {
+            if (!isDancing) bgMusic.pause();
+            bgMusic.muted = false;
+          }).catch(() => {
+            bgMusic.muted = false;
+          });
+        }
+        // 2. Request iOS 13+ Motion Sensor Permission (must be inside click or touchend)
+        enablePhoneShake();
+      }
+
+      window.addEventListener('click', unlockAudioAndMotion);
+      window.addEventListener('touchend', unlockAudioAndMotion);
+
+      const uiPanel = document.getElementById('ui-panel');
+      const titleBadge = document.getElementById('title-badge');
+      const tapHint = document.getElementById('tap-hint');
+
+      if (tapHint && !isMobile) {
+        tapHint.innerHTML = "Clique sur l'écran pour afficher les boutons<br>ou les faire disparaitre";
+      }
+
+      let downX = 0;
+      let downY = 0;
+      let startedOnBackground = false;
+      let activePointerId = null;
+
+      window.addEventListener('pointerdown', (e) => {
+        if (tapHint && !tapHint.classList.contains('dismissed')) {
+          tapHint.classList.add('dismissed');
+        }
+        if (e.target.closest('#ui-panel')) {
+          startedOnBackground = false;
+          activePointerId = null;
+          return;
+        }
+        // If a second finger touches down (pinch-to-zoom), cancel drag-shake!
+        if (isPointerDown) {
+          isPointerDown = false;
+          startedOnBackground = false;
+          activePointerId = null;
+          return;
+        }
+        activePointerId = e.pointerId;
+        startedOnBackground = true;
+        downX = e.clientX;
+        downY = e.clientY;
+        isPointerDown = true;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        lastPointerTime = performance.now();
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (e.pointerId !== activePointerId) {
+          isPointerDown = false;
+          activePointerId = null;
+          return;
+        }
+        isPointerDown = false;
+        activePointerId = null;
+        if (!startedOnBackground || e.target.closest('#ui-panel')) return;
+
+        // Toggle both the title badge and buttons on a clean single-finger tap (< 6px drag)
+        const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
+        if (moveDist < 6) {
+          const show = !uiPanel.classList.contains('visible');
+          uiPanel.classList.toggle('visible', show);
+          titleBadge.classList.toggle('visible', show);
+        }
+      });
+
+      window.addEventListener('pointercancel', () => {
+        isPointerDown = false;
+        startedOnBackground = false;
+        activePointerId = null;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isPointerDown || e.pointerId !== activePointerId) return;
+        const now = performance.now();
+        const dt = Math.max(8, now - lastPointerTime);
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        const speed = Math.hypot(dx, dy) / dt;
+
+        if (speed > 1.65 && now - lastShakeTrigger > 900) {
+          lastShakeTrigger = now;
+          const strength = Math.min(1.0, (speed - 1.2) / 2.5);
+          resumeOrPlayNextTrack(Math.max(0.65, strength));
+        }
+
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        lastPointerTime = now;
+      });
+
+      // ==========================================
+      // TUNABLE PHYSICS PARAMETERS
+      // ==========================================
+      const SNOW_SLOSH_SPEED = 4.2; // <-- Tune this! (e.g. 2.5 = thick/slow, 4.2 = snappy, 6.0 = very fast)
+
+      // Physical X/Z Mobile Phone Physics (Static Gravity Tilt + Dynamic Shake)
+      let motionEnabled = false;
+      let gravX = 0, gravY = -6.9, gravZ = 6.9;
+      let hasGravInit = false;
+
+      // Dynamic shake impulses (X = Left/Right, Z = Front/Back only)
+      let phoneImpulseX = 0;
+      let phoneImpulseZ = 0;
+      let shakeTiltX = 0;
+      let shakeTiltZ = 0;
+
+      // Gravity-based static tilt angles
+      let staticTiltX = 0;
+      let staticTiltZ = 0;
+      let gravityDriftX = 0;
+      let gravityDriftZ = 0;
+
+      function handleDeviceMotion(e) {
+        // Only respond to gravity tilt and phone shakes when paused/idle
+        const isCurrentlyPlaying = isDancing && !bgMusic.paused && !bgMusic.ended;
+        if (isCurrentlyPlaying) {
+          phoneImpulseX = 0;
+          phoneImpulseZ = 0;
+          shakeTiltX = 0;
+          shakeTiltZ = 0;
+          staticTiltX = 0;
+          staticTiltZ = 0;
+          gravityDriftX = 0;
+          gravityDriftZ = 0;
+          return;
+        }
+
+        let ax = 0, az = 0;
+        const rawGrav = e.accelerationIncludingGravity;
+
+        // 1. Update low-pass gravity vector for static phone tilt (X and Z axes)
+        if (rawGrav && rawGrav.x !== null) {
+          if (!hasGravInit) {
+            gravX = rawGrav.x;
+            gravY = rawGrav.y;
+            gravZ = rawGrav.z;
+            hasGravInit = true;
+          } else {
+            const alpha = 0.86;
+            gravX = alpha * gravX + (1 - alpha) * rawGrav.x;
+            gravY = alpha * gravY + (1 - alpha) * rawGrav.y;
+            gravZ = alpha * gravZ + (1 - alpha) * rawGrav.z;
+          }
+
+          // Map gravity to static globe tilt on Z (left/right) and X (front/back)
+          staticTiltZ = THREE.MathUtils.clamp(-(gravX / 9.81) * 0.72, -0.58, 0.58);
+          const neutralZ = -5.5;
+          staticTiltX = THREE.MathUtils.clamp(((gravZ - neutralZ) / 9.81) * 0.72, -0.52, 0.52);
+
+          // Downhill snow drift along X and Z when holding phone tilted
+          gravityDriftX = THREE.MathUtils.clamp(gravX / 9.81, -0.8, 0.8);
+          gravityDriftZ = THREE.MathUtils.clamp((gravZ - neutralZ) / 9.81, -0.8, 0.8);
+        }
+
+        // 2. Extract linear acceleration strictly on X and Z axes (Y axis ignored)
+        if (e.acceleration && e.acceleration.x !== null) {
+          ax = e.acceleration.x;
+          az = e.acceleration.z;
+        } else if (rawGrav && rawGrav.x !== null) {
+          ax = rawGrav.x - gravX;
+          az = rawGrav.z - gravZ;
+        } else {
+          return;
+        }
+
+        const deadzone = 0.85;
+        ax = Math.abs(ax) > deadzone ? ax : 0;
+        az = Math.abs(az) > deadzone ? az : 0;
+
+        if (ax === 0 && az === 0) return;
+
+        // Dynamic shake impulses & tilt on X (Left/Right) and Z (Front/Back)
+        phoneImpulseX = THREE.MathUtils.clamp(phoneImpulseX + ax * 0.18, -4.5, 4.5);
+        shakeTiltZ = THREE.MathUtils.clamp(-ax * 0.055, -0.45, 0.45);
+
+        phoneImpulseZ = THREE.MathUtils.clamp(phoneImpulseZ + az * 0.18, -4.5, 4.5);
+        shakeTiltX = THREE.MathUtils.clamp(az * 0.055, -0.45, 0.45);
+      }
+
+      function enablePhoneShake() {
+        if (motionEnabled || typeof window.DeviceMotionEvent === 'undefined') return;
+        motionEnabled = true;
+
+        if (typeof DeviceMotionEvent.requestPermission === 'function') {
+          DeviceMotionEvent.requestPermission()
+            .then((state) => {
+              if (state === 'granted') {
+                window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
+              } else {
+                motionEnabled = false;
+              }
+            })
+            .catch(() => { motionEnabled = false; });
+        } else {
+          window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
+        }
+      }
+
+
+      // ==========================================
+      // MINIATURE 3D FIREWORKS & FINALE SYSTEM
+      // ==========================================
+      const fireworks = [];
+      let nextFireworkTimer = 2.0;
+      let finaleTriggered = false;
+      let finaleQueue = 0;
+      let finaleStepTimer = 0;
+
+      const fwPalettes = [
+        [0xff0000, 0x00e600, 0x0066ff, 0xffd000, 0xff00aa],
+        [0xff1100, 0xff7700, 0xffcc00, 0x00dd44, 0x0055ff],
+        [0x0055ff, 0x00ccff, 0x00e639, 0xffd500, 0xff0044],
+        [0xff0033, 0x9900ff, 0x0044ff, 0x00dd55, 0xffbb00]
+      ];
+
+      const tmpFwColor = new THREE.Color();
+
+      const sparkCanvas = document.createElement('canvas');
+      sparkCanvas.width = 32;
+      sparkCanvas.height = 32;
+      const sCtx = sparkCanvas.getContext('2d');
+      const sGrad = sCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+      sGrad.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+      sGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.95)');
+      sGrad.addColorStop(0.6, 'rgba(255, 255, 255, 0.25)');
+      sGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+      sCtx.fillStyle = sGrad;
+      sCtx.fillRect(0, 0, 32, 32);
+      const sharpSparkTexture = new THREE.CanvasTexture(sparkCanvas);
+
+      function spawnFirework(isFinale = false) {
+        const sparkCount = isMobile
+          ? (isFinale ? 110 : 80)
+          : (isFinale ? 180 : 140);
+
+        const angle = Math.random() * Math.PI * 2;
+        const dist = isFinale ? (0.35 + Math.random() * 0.85) : (0.55 + Math.random() * 0.75);
+        const cx = Math.cos(angle) * dist;
+        const cz = Math.sin(angle) * dist;
+        const cy = isFinale ? (0.55 + Math.random() * 0.9) : (0.45 + Math.random() * 0.85);
+
+        const palette = fwPalettes[Math.floor(Math.random() * fwPalettes.length)];
+        const positions = new Float32Array(sparkCount * 3);
+        const colors = new Float32Array(sparkCount * 3);
+        const velocities = new Float32Array(sparkCount * 3);
+
+        for (let i = 0; i < sparkCount; i++) {
+          const idx = i * 3;
+          positions[idx] = cx;
+          positions[idx + 1] = cy;
+          positions[idx + 2] = cz;
+
+          const u = Math.random();
+          const v = Math.random();
+          const theta = 2 * Math.PI * u;
+          const phi = Math.acos(2 * v - 1);
+          const speed = (isFinale ? 1.15 : 0.92) + Math.random() * (isFinale ? 1.15 : 0.95);
+
+          velocities[idx] = Math.sin(phi) * Math.cos(theta) * speed;
+          velocities[idx + 1] = Math.cos(phi) * speed + 0.18;
+          velocities[idx + 2] = Math.sin(phi) * Math.sin(theta) * speed;
+
+          const hex = palette[Math.floor(Math.random() * palette.length)];
+          tmpFwColor.setHex(hex);
+          tmpFwColor.offsetHSL((Math.random() - 0.5) * 0.03, 0.0, isFinale ? -0.08 : -0.12);
+
+          colors[idx] = tmpFwColor.r;
+          colors[idx + 1] = tmpFwColor.g;
+          colors[idx + 2] = tmpFwColor.b;
+        }
+
+        const geom = new THREE.BufferGeometry();
+        geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const mat = new THREE.PointsMaterial({
+          size: isFinale ? 0.125 : 0.115,
+          map: sharpSparkTexture,
+          vertexColors: true,
+          transparent: true,
+          opacity: 1.0,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+
+        const points = new THREE.Points(geom, mat);
+        globeGroup.add(points);
+
+        fireworks.push({
+          points,
+          geom,
+          mat,
+          velocities,
+          sparkCount,
+          age: 0,
+          maxAge: (isFinale ? 2.85 : 2.15) + Math.random() * (isFinale ? 0.55 : 0.45)
+        });
+      }
+
+      let finaleSpinProgress = 0;
+
+      function triggerFireworkFinale() {
+        finaleQueue = 9;
+        finaleStepTimer = 0.35;
+        finaleSpinProgress = 0;
+      }
+
+      // ==========================================
+      // "JOYEUX ANNIVERSAIRE" 3D BANNER
+      // ==========================================
+      function createBirthdayBanner() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 480;
+        const bCtx = canvas.getContext('2d');
+
+        bCtx.clearRect(0, 0, canvas.width, canvas.height);
+        bCtx.textAlign = 'center';
+        bCtx.textBaseline = 'middle';
+
+        const lines = ['JOYEUX', 'ANNIVERSAIRE', '', 'Gros Matou !'];
+        const letterColors = ['#ff3b8d', '#ffbe0b', '#00f5d4', '#38bdf8', '#c084fc', '#fb7185', '#fde047'];
+
+        for (let l = 0; l < lines.length; l++) {
+          const text = lines[l];
+          const fontSize = l === 1 ? 88 : 94;
+          bCtx.font = `italic bold ${fontSize}px Georgia, "Times New Roman", serif`;
+
+          const totalW = bCtx.measureText(text).width;
+          let cursorX = (canvas.width - totalW) / 2;
+          const posY = 72 + l * 108;
+
+          for (let c = 0; c < text.length; c++) {
+            const ch = text.charAt(c);
+            const chW = bCtx.measureText(ch).width;
+            const color = letterColors[(c + l * 3) % letterColors.length];
+
+            bCtx.shadowColor = color;
+            bCtx.shadowBlur = 1;
+            bCtx.lineWidth = 6;
+            bCtx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+            bCtx.strokeText(ch, cursorX + chW / 2, posY);
+
+            bCtx.fillStyle = color;
+            bCtx.fillText(ch, cursorX + chW / 2, posY);
+
+            cursorX += chW;
+          }
+        }
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.needsUpdate = true;
+
+        const mat = new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
+
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.55, 1.46), mat);
+        mesh.position.set(0, 0.22, -0.95);
+        mesh.rotation.y = Math.PI;
+        mesh.renderOrder = 8;
+        mesh.visible = false;
+        globeGroup.add(mesh);
+
+        return mesh;
+      }
+
+      const birthdayBanner = createBirthdayBanner();
+      let bannerVisible = false;
+      let bannerFade = 0;
+      // ==========================================
+      // 5. ANIMATION LOOP (ZERO-ALLOCATION)
+      // ==========================================
+      const clock = new THREE.Clock();
+      const BASE_ROT_Y = Math.PI;
+
+      let spinProgress = 0;
+      let spinDirection = 1;
+      let isSpinning = false;
+      let nextSpinTimer = 4.5;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.getElapsedTime();
+
+        if (shakeBurst > 0) {
+          shakeBurst = Math.max(0, shakeBurst - dt * 0.65);
+        }
+
+        const playing = isDancing && !bgMusic.paused && !bgMusic.ended;
+
+        // Smoothly decay dynamic X/Z shake impulses (while preserving static gravity tilt when paused)
+        phoneImpulseX *= Math.pow(0.06, dt);
+        phoneImpulseZ *= Math.pow(0.06, dt);
+        shakeTiltX *= Math.pow(0.14, dt);
+        shakeTiltZ *= Math.pow(0.14, dt);
+
+        const combinedTiltZ = THREE.MathUtils.clamp(staticTiltZ + shakeTiltZ, -0.68, 0.68);
+        const combinedTiltX = THREE.MathUtils.clamp(staticTiltX + shakeTiltX, -0.62, 0.62);
+
+        // 1. Expressive Dancing Choreography (when playing) vs. Phone Tilt (when paused)
+        if (playing) {
+          if (!isSpinning) {
+            nextSpinTimer -= dt;
+            if (nextSpinTimer <= 0) {
+              isSpinning = true;
+              spinProgress = 0;
+              spinDirection = Math.random() < 0.5 ? 1 : -1;
+              nextSpinTimer = 5.5 + Math.random() * 4.5;
+            }
+          }
+
+          let spinOffsetY = 0;
+          if (isSpinning) {
+            spinProgress += dt * 0.72;
+            if (spinProgress >= 1) {
+              spinProgress = 0;
+              isSpinning = false;
+            } else {
+              const t = spinProgress;
+              const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+              spinOffsetY = ease * Math.PI * 2 * spinDirection;
+            }
+          }
+
+          // Pure choreography while playing (no phone tilt applied here)
+          globeGroup.rotation.z = Math.sin(elapsed * 3.8) * 0.085 + Math.sin(elapsed * 19) * 0.014;
+          globeGroup.rotation.x = Math.cos(elapsed * 2.9) * 0.065 + Math.cos(elapsed * 23) * 0.011;
+          globeGroup.position.y = Math.abs(Math.sin(elapsed * 3.8)) * 0.045;
+
+          if (finaleTriggered) {
+            isSpinning = false;
+            finaleSpinProgress = Math.min(1, finaleSpinProgress + dt / 4.2);
+            const t = finaleSpinProgress;
+            const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            globeGroup.rotation.y = BASE_ROT_Y - ease * Math.PI * 2;
+          } else {
+            const twistY = Math.sin(elapsed * 2.2) * 0.16 + Math.sin(elapsed * 17) * 0.012;
+            globeGroup.rotation.y = BASE_ROT_Y + twistY + spinOffsetY;
+          }
+
+          windUpKey.rotation.z += dt * 3.4;
+        } else {
+          isSpinning = false;
+          spinProgress = 0;
+          nextSpinTimer = 4.0;
+
+          // Follow static gravity tilt & dynamic shake tilt ONLY while paused
+          const tiltLerp = Math.min(1, dt * 10);
+          globeGroup.rotation.z += (combinedTiltZ - globeGroup.rotation.z) * tiltLerp;
+          globeGroup.rotation.x += (combinedTiltX - globeGroup.rotation.x) * tiltLerp;
+          globeGroup.position.y *= 0.88;
+
+          if (finaleTriggered && finaleSpinProgress < 1) {
+            finaleSpinProgress = Math.min(1, finaleSpinProgress + dt / 4.2);
+            const t = finaleSpinProgress;
+            const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            globeGroup.rotation.y = BASE_ROT_Y - ease * Math.PI * 2;
+          } else {
+            globeGroup.rotation.y = BASE_ROT_Y;
+          }
+        }
+
+        // 3. Instanced Eiffel Tower Sparkle Lights (1 draw call)
+        for (let i = 0; i < SPARKLE_COUNT; i++) {
+          const s = sparkleData[i];
+          dummySparkle.position.set(s.x, s.y, s.z);
+          if (playing) {
+            const pulse = 0.5 + 0.5 * Math.sin(elapsed * s.speed + s.phase);
+            dummySparkle.scale.setScalar(0.75 + pulse * 1.25);
+            tempSparkleColor.copy(baseSparkleColor).multiplyScalar(0.45 + pulse * 0.65);
+          } else {
+            dummySparkle.scale.setScalar(0.95);
+            tempSparkleColor.copy(baseSparkleColor).multiplyScalar(0.8);
+          }
+          dummySparkle.updateMatrix();
+          sparkleInstanced.setMatrixAt(i, dummySparkle.matrix);
+          sparkleInstanced.setColorAt(i, tempSparkleColor);
+        }
+        sparkleInstanced.instanceMatrix.needsUpdate = true;
+        if (sparkleInstanced.instanceColor) sparkleInstanced.instanceColor.needsUpdate = true;
+
+        // 4. Snowflake Physics (Strictly X/Z movement when paused, controlled by SNOW_SLOSH_SPEED)
+        const posAttr = snowGeom.attributes.position;
+        const arr = posAttr.array;
+        let anySnowFalling = false;
+        const hasPhoneMotion = !playing && (Math.abs(phoneImpulseX) + Math.abs(phoneImpulseZ)) > 0.04;
+        const hasStaticTilt = !playing && (Math.abs(gravityDriftX) + Math.abs(gravityDriftZ)) > 0.12;
+        let highSnowCount = 0;
+        //const TOP_TRIGGER_Y = GROUND_Y + 2.68; // Exact height of the Eiffel Tower's top observation deck (y = 1.06)
+        const TOP_TRIGGER_Y = GROUND_Y + 1.48; // Exact height of the Eiffel Tower's second observation deck (y = -0.14)
+
+        for (let i = 0; i < SNOW_COUNT; i++) {
+          const idx = i * 3;
+          let x = arr[idx];
+          let y = arr[idx + 1];
+          let z = arr[idx + 2];
+          const v = snowVelocities[i];
+
+          // Change this check so static tilt only drifts snow while it is already airborne:
+          if (!playing && y <= MIN_Y + 0.002 && shakeBurst <= 0.01 && !hasPhoneMotion) {
+            continue;
+          }
+
+          anySnowFalling = true;
+
+          // X/Z slosh + vortex swirl proportional to SNOW_SLOSH_SPEED (only while paused)
+          if (hasPhoneMotion) {
+            const liftFactor = 0.85 + (i % 5) * 0.08; // Tighter spread so all 100% of flakes reach the second deck together
+            v.vx += phoneImpulseX * SNOW_SLOSH_SPEED * liftFactor * dt;
+            v.vz += phoneImpulseZ * SNOW_SLOSH_SPEED * liftFactor * dt;
+
+            const lateral = Math.hypot(phoneImpulseX, phoneImpulseZ);
+            if (lateral > 0.18) {
+              v.vx += -z * lateral * (SNOW_SLOSH_SPEED * 0.32) * dt;
+              v.vz += x * lateral * (SNOW_SLOSH_SPEED * 0.32) * dt;
+              v.vy += lateral * (SNOW_SLOSH_SPEED * 0.42) * liftFactor * dt;
+            }
+          }
+
+          // Continuous X/Z downhill pull only while airborne (above y = MIN_Y + 0.04)
+          if (hasStaticTilt && y > MIN_Y + 0.04) {
+            v.vx += gravityDriftX * (SNOW_SLOSH_SPEED * 0.18) * dt;
+            v.vz += gravityDriftZ * (SNOW_SLOSH_SPEED * 0.18) * dt;
+          }
+
+          if (shakeBurst > 0.02) {
+            const swirl = shakeBurst * 3.0 * dt;
+            v.vx += (-z * swirl) + Math.sin(elapsed * 3 + i) * 0.35 * dt * shakeBurst;
+            v.vz += (x * swirl) + Math.cos(elapsed * 3 + i) * 0.35 * dt * shakeBurst;
+            v.vy += shakeBurst * 1.3 * dt;
+          }
+
+          // Gravity & fluid drag
+          v.vy -= 0.58 * dt;
+          v.vx *= 0.935;
+          v.vz *= 0.935;
+
+          const minVy = -v.fallSpeed;
+          if (v.vy < minVy) v.vy = minVy;
+
+          x += (v.vx + Math.sin(elapsed * 1.8 + v.driftPhase) * 0.22) * dt;
+          y += v.vy * dt;
+          z += (v.vz + Math.cos(elapsed * 1.6 + v.driftPhase) * 0.22) * dt;
+
+          // Keep strictly inside spherical glass dome without ratcheting y upward
+          const distSq = x * x + y * y + z * z;
+          if (distSq > MAX_R * MAX_R) {
+            if (y < 0) {
+              const maxHorizR = Math.sqrt(Math.max(0.01, MAX_R * MAX_R - y * y));
+              const horizR = Math.hypot(x, z);
+              if (horizR > maxHorizR) {
+                const hScale = maxHorizR / horizR;
+                x *= hScale;
+                z *= hScale;
+              }
+              v.vx *= -0.3;
+              v.vz *= -0.3;
+            } else {
+              const scale = MAX_R / Math.sqrt(distSq);
+              x *= scale;
+              y *= scale;
+              z *= scale;
+              v.vx *= -0.35;
+              // Always ensure downward velocity after hitting the glass ceiling
+              v.vy = -Math.abs(v.vy) * 0.25 - 0.12;
+              v.vz *= -0.35;
+            }
+          }
+
+          if (y >= TOP_TRIGGER_Y) {
+            highSnowCount++;
+          }
+
+          if (y <= MIN_Y) {
+            if (playing) {
+              const topY = 0.6 + Math.random() * (MAX_R - 0.7);
+              const maxSliceR = Math.sqrt(Math.max(0.05, MAX_R * MAX_R - topY * topY)) * 0.92;
+              const r = Math.sqrt(Math.random()) * maxSliceR;
+              const theta = Math.random() * Math.PI * 2;
+              x = Math.cos(theta) * r;
+              y = topY;
+              z = Math.sin(theta) * r;
+              v.vx = 0;
+              v.vy = -v.fallSpeed * 0.5;
+              v.vz = 0;
+            } else {
+              y = MIN_Y;
+              v.vx = 0;
+              v.vy = 0;
+              v.vz = 0;
+            }
+          }
+
+          arr[idx] = x;
+          arr[idx + 1] = y;
+          arr[idx + 2] = z;
+        }
+
+        if (anySnowFalling) {
+          posAttr.needsUpdate = true;
+        }
+
+        // Resume or start playback as soon as >50% of snowflakes rise above the top deck
+        if (!playing && highSnowCount >= SNOW_COUNT * 1) {
+          const now = performance.now();
+          if (now - lastShakeTrigger > 1400) {
+            lastShakeTrigger = now;
+            resumeOrPlayNextTrack(0.85);
+          }
+        }
+
+        // 5. Miniature Fireworks & Grand Finale
+        if (playing) {
+          if (bgMusic.duration && isFinite(bgMusic.duration) && bgMusic.duration > 4) {
+            const timeRemaining = bgMusic.duration - bgMusic.currentTime;
+            if (timeRemaining <= 4.5 && !finaleTriggered) {
+              finaleTriggered = true;
+              triggerFireworkFinale();
+            }
+          }
+
+          nextFireworkTimer -= dt;
+          if (nextFireworkTimer <= 0) {
+            spawnFirework(false);
+            nextFireworkTimer = 3.0 + Math.random() * 3.5;
+          }
+        }
+
+        if (finaleQueue > 0) {
+          finaleStepTimer -= dt;
+          if (finaleStepTimer <= 0) {
+            spawnFirework(true);
+            finaleQueue--;
+            finaleStepTimer = 0.28;
+          }
+        }
+
+        if (finaleTriggered && !bannerVisible) {
+          bannerVisible = true;
+        }
+
+        if (bannerVisible) {
+          bannerFade = Math.min(1, bannerFade + dt * 1.4);
+        } else {
+          bannerFade = Math.max(0, bannerFade - dt * 2.5);
+        }
+
+        if (bannerFade > 0.005) {
+          birthdayBanner.visible = true;
+          birthdayBanner.material.opacity = bannerFade;
+          const popScale = 1.0 + 0.18 * bannerFade + Math.sin(elapsed * 2.6) * 0.03;
+          birthdayBanner.scale.setScalar(popScale);
+          birthdayBanner.position.y = 0.22 + Math.sin(elapsed * 2.2) * 0.04;
+        } else {
+          birthdayBanner.visible = false;
+        }
+
+        for (let f = fireworks.length - 1; f >= 0; f--) {
+          const fw = fireworks[f];
+          fw.age += dt;
+          const progress = fw.age / fw.maxAge;
+
+          if (progress >= 1) {
+            globeGroup.remove(fw.points);
+            fw.geom.dispose();
+            fw.mat.dispose();
+            fireworks.splice(f, 1);
+            continue;
+          }
+
+          const fwPosAttr = fw.geom.attributes.position;
+          const fwArr = fwPosAttr.array;
+          const fwVel = fw.velocities;
+
+          for (let i = 0; i < fw.sparkCount; i++) {
+            const idx = i * 3;
+
+            fwVel[idx] *= 0.94;
+            fwVel[idx + 1] = fwVel[idx + 1] * 0.94 - 0.42 * dt;
+            fwVel[idx + 2] *= 0.94;
+
+            let x = fwArr[idx] + fwVel[idx] * dt;
+            let y = fwArr[idx + 1] + fwVel[idx + 1] * dt;
+            let z = fwArr[idx + 2] + fwVel[idx + 2] * dt;
+
+            const distSq = x * x + y * y + z * z;
+            if (distSq > MAX_R * MAX_R) {
+              const scale = MAX_R / Math.sqrt(distSq);
+              x *= scale;
+              y *= scale;
+              z *= scale;
+            }
+
+            fwArr[idx] = x;
+            fwArr[idx + 1] = y;
+            fwArr[idx + 2] = z;
+          }
+
+          fwPosAttr.needsUpdate = true;
+          fw.mat.opacity = Math.max(0, 1 - Math.pow(progress, 1.6));
+        }
+
+        const finaleActive = finaleQueue > 0 || fireworks.length > 0;
+        const useZoomedCam = playing || finaleActive;
+
+        if (!userInteractingWithCam) {
+          const desiredPos = useZoomedCam ? PLAY_CAM_POS : REST_CAM_POS;
+          const desiredTarget = useZoomedCam ? PLAY_CAM_TARGET : REST_CAM_TARGET;
+          const glideSpeed = useZoomedCam ? 2.2 : 0.85;
+          const camLerp = 1 - Math.exp(-dt * glideSpeed);
+
+          camera.position.lerp(desiredPos, camLerp);
+          controls.target.lerp(desiredTarget, camLerp);
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    </script>
+  </body>
+  </html>
+
