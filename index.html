@@ -25,60 +25,60 @@
       color: #f8fafc;
     }
     #title-badge {
-        position: fixed;
-        top: 22px;
-        left: 50%;
-        transform: translateX(-50%) translateY(-8px);
-        text-align: center;
-        pointer-events: none;
-        z-index: 10;
-        opacity: 0;
-        transition: opacity 0.3s ease, transform 0.3s ease;
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
     #title-badge.visible {
-        opacity: 1;
-        transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
     #title-badge h1 {
-        margin: 0;
-        font-size: 1.25rem;
-        font-weight: 500;
-        letter-spacing: 0.25em;
-        text-transform: uppercase;
-        color: #fde68a;
-        text-shadow: 0 2px 12px rgba(253, 230, 138, 0.35);
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #fde68a;
+      text-shadow: 0 2px 12px rgba(253, 230, 138, 0.35);
     }
     #title-badge p {
-        margin: 6px 0 0;
-        font-size: 0.8rem;
-        color: #94a3b8;
-        letter-spacing: 0.05em;
+      margin: 6px 0 0;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      letter-spacing: 0.05em;
     }
     #ui-panel {
-        position: fixed;
-        bottom: calc(60px + env(safe-area-inset-bottom));
-        left: 50%;
-        transform: translateX(-50%) translateY(10px);
-        width: max-content;
-        max-width: 96vw;
-        display: flex;
-        flex-wrap: nowrap;
-        justify-content: center;
-        align-items: center;
-        gap: 14px;
-        padding: 0;
-        background: transparent;
-        border: none;
-        box-shadow: none;
-        z-index: 10;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.3s ease, transform 0.3s ease;
+      position: fixed;
+      bottom: calc(60px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      width: max-content;
+      max-width: 96vw;
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
     #ui-panel.visible {
-        opacity: 1;
-        pointer-events: auto;
-        transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
     }
     #tap-hint {
       position: fixed;
@@ -99,12 +99,12 @@
       transition: opacity 0.45s ease;
     }
     #tap-hint.dismissed {
-        opacity: 0;
-        animation: none;
+      opacity: 0;
+      animation: none;
     }
     @keyframes hint-breathe {
-        0%, 100% { opacity: 0.38; }
-        50% { opacity: 0.88; }
+      0%, 100% { opacity: 0.38; }
+      50% { opacity: 0.88; }
     }
     #upload-label {
       width: 215px;
@@ -118,80 +118,135 @@
       white-space: nowrap;
     }
     @media (max-width: 600px) {
-        #title-badge { width: 94vw; }
-        #title-badge h1 {
-          font-size: clamp(1.1rem, 5.2vw, 1.5rem);
-          letter-spacing: 0.08em;
-          white-space: nowrap;
-        }
-        #title-badge p { font-size: 0.8rem; }
-        #ui-panel { gap: 8px; }
-        .btn { height: 46px; }
-        .btn-icon { padding: 0 10px; }
-        .btn-icon img { width: 32px; height: 32px; }
-        #jukebox-btn img { width: 36px; height: 36px; }
-        #upload-label {
-          width: 195px;
-          padding: 0 12px;
-          font-size: 0.85rem;
-        }
-        #upload-label img { width: 22px; height: 22px; }
-    }
-      .btn {
-        appearance: none;
-        height: 52px; /* Uniform height for all buttons */
-        border: 1.5px solid rgba(253, 230, 138, 0.35);
-        background: rgba(30, 41, 59, 0.8);
-        color: #fef3c7;
-        padding: 0 18px;
-        border-radius: 999px;
-        font-size: 1.05rem;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
+      #title-badge { width: 94vw; }
+      #title-badge h1 {
+        font-size: clamp(1.1rem, 5.2vw, 1.5rem);
+        letter-spacing: 0.08em;
+        white-space: nowrap;
       }
-      .btn-icon {
-        padding: 0 14px;
-        border-radius: 999px;
-      }
-      .btn-icon img {
-        width: 34px;
-        height: 34px;
-        object-fit: contain;
-        display: block;
-        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
-        transition: transform 0.2s ease;
-      }
-      .btn-icon:hover img { transform: scale(1.08); }
-      .btn-icon.active img {
-        filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.85));
-      }
-      #upload-label img {
-        width: 28px;
-        height: 28px;
-        object-fit: contain;
-        display: block;
-        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
-      }
-      
-      /* Unified crisp golden hover across ALL four buttons */
-      .btn:hover {
-        background: rgba(253, 230, 138, 0.24);
-        border: 1.5px solid #fde68a;
-        transform: translateY(-1px);
-      }
-      .btn:active { transform: translateY(1px); }
-      #jukebox-btn {
+      #title-badge p { font-size: 0.8rem; }
+      #ui-panel { gap: 8px; }
+      .btn { height: 46px; }
+      .btn-icon { padding: 0 10px; }
+      .btn-icon img { width: 32px; height: 32px; }
+      #jukebox-btn img { width: 36px; height: 36px; }
+      #upload-label {
+        width: 195px;
         padding: 0 12px;
+        font-size: 0.85rem;
       }
-      #jukebox-btn img {
-        width: 38px;
-        height: 38px;
-      }
+      #upload-label img { width: 22px; height: 22px; }
+    }
+    .btn {
+      appearance: none;
+      height: 52px;
+      border: 1.5px solid rgba(253, 230, 138, 0.35);
+      background: rgba(30, 41, 59, 0.8);
+      color: #fef3c7;
+      padding: 0 18px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-icon {
+      padding: 0 14px;
+      border-radius: 999px;
+    }
+    .btn-icon img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+      transition: transform 0.2s ease;
+    }
+    .btn-icon:hover img { transform: scale(1.08); }
+    .btn-icon.active img {
+      filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.85));
+    }
+    #upload-label img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+    }
+    .btn:hover {
+      background: rgba(253, 230, 138, 0.24);
+      border: 1.5px solid #fde68a;
+      transform: translateY(-1px);
+    }
+    .btn:active { transform: translateY(1px); }
+    #jukebox-btn { padding: 0 12px; }
+    #jukebox-btn img { width: 38px; height: 38px; }
+    #playlist-wrapper {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    #playlist-menu {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      right: 0;
+      min-width: 225px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(253, 230, 138, 0.45);
+      border-radius: 16px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 20;
+    }
+    #playlist-menu.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .playlist-option {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #fef3c7;
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .playlist-option:hover {
+      background: rgba(253, 230, 138, 0.16);
+      border-color: rgba(253, 230, 138, 0.35);
+    }
+    .playlist-option.selected {
+      background: rgba(217, 119, 6, 0.28);
+      border-color: rgba(253, 230, 138, 0.6);
+      color: #fde68a;
+    }
+    .playlist-divider {
+      height: 1px;
+      background: rgba(253, 230, 138, 0.2);
+      margin: 2px 6px;
+    }
     #audio-upload { display: none; }
   </style>
 </head>
@@ -217,19 +272,36 @@
     <button id="stop-btn" class="btn btn-icon" title="Final & Feux d'artifice" aria-label="Final & Feux d'artifice">
       <img src="icons/fireworks.png" width="44" height="44" alt="Final & Feux d'artifice" />
     </button>
-    <label for="audio-upload" class="btn" id="upload-label">
-      <img src="icons/music.png" width="28" height="28" alt="" />
-      <span id="upload-text">Load Songs</span>
-    </label>
+    <div id="playlist-wrapper">
+      <div id="playlist-menu" role="menu">
+        <button type="button" class="playlist-option selected" data-playlist="paris">
+          <span>Paris</span>
+          <span>✓</span>
+        </button>
+        <button type="button" class="playlist-option" data-playlist="soul">
+          <span>Soul R&B</span>
+          <span></span>
+        </button>
+        <div class="playlist-divider"></div>
+        <button type="button" class="playlist-option" data-playlist="local">
+          <span>Fichiers MP3...</span>
+          <span>📁</span>
+        </button>
+      </div>
+      <button type="button" class="btn" id="upload-label" aria-haspopup="true" aria-expanded="false">
+        <img src="icons/music.png" width="28" height="28" alt="" />
+        <span id="upload-text">Paris songs</span>
+      </button>
+    </div>
     <input type="file" id="audio-upload" accept="audio/mp3,audio/*" multiple />
   </div>
 
   <script type="module">
-      import * as THREE from 'three';
-      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-      import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-      import { FontLoader } from 'three/addons/loaders/FontLoader.js';
-      import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+    import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+    import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 
     const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
 
@@ -283,316 +355,304 @@
         }
       };
     }
-      // ==========================================
-      // 1. SCENE, RENDERER, CAMERA & LIGHTING
-      // ==========================================
-      const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x070b19, 0.045);
 
-      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-      camera.position.set(0, 2.56, 13.69);
+    // ==========================================
+    // 1. SCENE, RENDERER, CAMERA & LIGHTING
+    // ==========================================
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x070b19, 0.045);
 
-      const renderer = new THREE.WebGLRenderer({
-        antialias: !isMobile,
-        alpha: true,
-        powerPreference: 'high-performance'
-      });
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 2.56, 13.69);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: !isMobile,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = isMobile ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.zoomSpeed = 2.4;
+    controls.minDistance = 3.2;
+    controls.maxDistance = 20;
+    controls.maxPolarAngle = Math.PI * 0.62;
+    controls.target.set(0, -0.35, 0);
+
+    const REST_CAM_POS = new THREE.Vector3(0, 2.56, 13.69);
+    const REST_CAM_TARGET = new THREE.Vector3(0, -0.35, 0);
+    const PLAY_CAM_POS = new THREE.Vector3(-1.85, 2.99, 8.97);
+    const PLAY_CAM_TARGET = new THREE.Vector3(0, -0.52, 0);
+
+    let userInteractingWithCam = false;
+    let userManualZoom = false;
+    let lastAutoCamMode = false;
+
+    controls.addEventListener('start', () => {
+      userInteractingWithCam = true;
+      userManualZoom = true;
+    });
+    controls.addEventListener('end', () => {
+      userInteractingWithCam = false;
+    });
+
+    // High-sensitivity desktop trackpad pinch-zoom without double damping overshoot
+    const zoomOffset = new THREE.Vector3();
+    renderer.domElement.addEventListener('wheel', (e) => {
+      userManualZoom = true;
+      if (e.ctrlKey) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const pinchFactor = Math.exp(e.deltaY * 0.018);
+        zoomOffset.subVectors(camera.position, controls.target);
+        const newLen = THREE.MathUtils.clamp(
+          zoomOffset.length() * pinchFactor,
+          controls.minDistance,
+          controls.maxDistance
+        );
+        zoomOffset.setLength(newLen);
+        camera.position.copy(controls.target).add(zoomOffset);
+      }
+    }, { passive: false, capture: true });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = isMobile ? THREE.BasicShadowMap : THREE.PCFSoftShadowMap;
-      document.body.appendChild(renderer.domElement);
+    });
 
-      const controls = new OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.06;
-      controls.zoomSpeed = 2.4; // Boost overall wheel & trackpad zoom sensitivity
-      controls.minDistance = 3.2; // Allow zooming slightly closer into the monuments
-      controls.maxDistance = 20;
-      controls.maxPolarAngle = Math.PI * 0.62;
-      controls.target.set(0, -0.35, 0);
+    const ambientLight = new THREE.AmbientLight(0x475569, 1.35);
+    scene.add(ambientLight);
 
-      const REST_CAM_POS = new THREE.Vector3(0, 2.56, 13.69);
-      const REST_CAM_TARGET = new THREE.Vector3(0, -0.35, 0);
-      const PLAY_CAM_POS = new THREE.Vector3(-1.85, 2.99, 8.97);
-      const PLAY_CAM_TARGET = new THREE.Vector3(0, -0.52, 0);
+    const moonLight = new THREE.DirectionalLight(0xcbd5e1, 2.2);
+    moonLight.position.set(5, 8, 6);
+    moonLight.castShadow = true;
+    const shadowRes = isMobile ? 512 : 1024;
+    moonLight.shadow.mapSize.set(shadowRes, shadowRes);
+    moonLight.shadow.camera.near = 1;
+    moonLight.shadow.camera.far = 25;
+    const d = 3.5;
+    moonLight.shadow.camera.left = -d;
+    moonLight.shadow.camera.right = d;
+    moonLight.shadow.camera.top = d;
+    moonLight.shadow.camera.bottom = -d;
+    moonLight.shadow.bias = -0.001;
+    scene.add(moonLight);
 
-      let userInteractingWithCam = false;
-      let userManualZoom = false;
-      let lastAutoCamMode = false;
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+    rimLight.position.set(-5, 3, -5);
+    scene.add(rimLight);
+    // ==========================================
+    // 2. GLOBE, PEDESTAL BASE & WIND-UP KEY
+    // ==========================================
+    const globeGroup = new THREE.Group();
+    globeGroup.rotation.y = Math.PI;
+    scene.add(globeGroup);
 
-      controls.addEventListener('start', () => {
-        userInteractingWithCam = true;
-        userManualZoom = true;
-      });
-      controls.addEventListener('end', () => {
-        userInteractingWithCam = false;
-      });
+    const GLOBE_RADIUS = 2.2;
+    const GROUND_Y = -1.62;
 
-      // Enable high-sensitivity desktop trackpad pinch-zoom (ctrl+wheel) and mouse wheel zoom
-      const zoomOffset = new THREE.Vector3();
-      renderer.domElement.addEventListener('wheel', (e) => {
-        userManualZoom = true;
-        if (e.ctrlKey) {
-          e.preventDefault(); // Prevent browser page zoom on trackpad pinch
-          e.stopImmediatePropagation(); // Prevent OrbitControls from double-applying damped zoom
-          const pinchFactor = Math.exp(e.deltaY * 0.018);
-          zoomOffset.subVectors(camera.position, controls.target);
-          const newLen = THREE.MathUtils.clamp(
-            zoomOffset.length() * pinchFactor,
-            controls.minDistance,
-            controls.maxDistance
-          );
-          zoomOffset.setLength(newLen);
-          camera.position.copy(controls.target).add(zoomOffset);
-        }
-      }, { passive: false, capture: true });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x26140c, roughness: 0.25, metalness: 0.1 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.22, metalness: 0.88 });
 
+    const baseBatcher = createGeometryBatcher();
+    const cylSegs = isMobile ? 40 : 64;
+    baseBatcher.add(new THREE.CylinderGeometry(1.95, 2.28, 0.85, cylSegs), woodMat, [0, -2.28, 0]);
+    baseBatcher.add(new THREE.CylinderGeometry(2.32, 2.42, 0.22, cylSegs), woodMat, [0, -2.78, 0]);
+    baseBatcher.add(new THREE.TorusGeometry(1.93, 0.055, 14, cylSegs), brassMat, [0, -1.86, 0], [Math.PI / 2, 0, 0]);
+    baseBatcher.add(new THREE.TorusGeometry(2.3, 0.045, 14, cylSegs), brassMat, [0, -2.68, 0], [Math.PI / 2, 0, 0]);
+    baseBatcher.build(globeGroup, false, true);
 
-      window.addEventListener('resize', () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      });
+    const windUpKey = new THREE.Group();
+    windUpKey.position.set(0, -2.28, -2.12);
+    const keyBatcher = createGeometryBatcher();
+    keyBatcher.add(new THREE.CylinderGeometry(0.14, 0.16, 0.12, 18), brassMat, null, [Math.PI / 2, 0, 0]);
+    keyBatcher.add(new THREE.CylinderGeometry(0.055, 0.055, 0.55, 14), brassMat, [0, 0, -0.25], [Math.PI / 2, 0, 0]);
+    keyBatcher.add(new THREE.TorusGeometry(0.18, 0.042, 12, 24), brassMat, [-0.17, 0.06, -0.52], null, [1.15, 0.85, 1]);
+    keyBatcher.add(new THREE.TorusGeometry(0.18, 0.042, 12, 24), brassMat, [0.17, 0.06, -0.52], null, [1.15, 0.85, 1]);
+    keyBatcher.add(new THREE.SphereGeometry(0.075, 12, 12), brassMat, [0, 0, -0.52]);
+    keyBatcher.build(windUpKey);
+    globeGroup.add(windUpKey);
 
-      const ambientLight = new THREE.AmbientLight(0x475569, 1.35);
-      scene.add(ambientLight);
+    const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85, metalness: 0.02 });
+    const groundRadius = Math.sqrt(GLOBE_RADIUS * GLOBE_RADIUS - GROUND_Y * GROUND_Y) - 0.02;
 
-      const moonLight = new THREE.DirectionalLight(0xcbd5e1, 2.2);
-      moonLight.position.set(5, 8, 6);
-      moonLight.castShadow = true;
-      const shadowRes = isMobile ? 512 : 1024;
-      moonLight.shadow.mapSize.set(shadowRes, shadowRes);
-      moonLight.shadow.camera.near = 1;
-      moonLight.shadow.camera.far = 25;
-      const d = 3.5;
-      moonLight.shadow.camera.left = -d;
-      moonLight.shadow.camera.right = d;
-      moonLight.shadow.camera.top = d;
-      moonLight.shadow.camera.bottom = -d;
-      moonLight.shadow.bias = -0.001;
-      scene.add(moonLight);
+    const snowCap = new THREE.Mesh(
+      new THREE.SphereGeometry(GLOBE_RADIUS - 0.03, isMobile ? 32 : 48, isMobile ? 16 : 24, 0, Math.PI * 2, Math.PI * 0.72, Math.PI * 0.28),
+      snowMat
+    );
+    snowCap.receiveShadow = true;
+    globeGroup.add(snowCap);
 
-      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
-      rimLight.position.set(-5, 3, -5);
-      scene.add(rimLight);
+    const snowFloor = new THREE.Mesh(
+      new THREE.CylinderGeometry(groundRadius, groundRadius * 0.92, 0.14, isMobile ? 32 : 48),
+      snowMat
+    );
+    snowFloor.position.y = GROUND_Y - 0.04;
+    snowFloor.receiveShadow = true;
+    globeGroup.add(snowFloor);
 
-      // ==========================================
-      // 2. GLOBE, PEDESTAL BASE & WIND-UP KEY
-      // ==========================================
-      const globeGroup = new THREE.Group();
-      globeGroup.rotation.y = Math.PI;
-      scene.add(globeGroup);
+    // Lightweight glass shader & lower sphere segments on mobile for fast fragment performance
+    const glassMat = isMobile
+      ? new THREE.MeshStandardMaterial({
+          color: 0xe0f2fe,
+          transparent: true,
+          opacity: 0.18,
+          roughness: 0.08,
+          metalness: 0.15,
+          depthWrite: false
+        })
+      : new THREE.MeshPhysicalMaterial({
+          color: 0xe0f2fe,
+          transparent: true,
+          opacity: 0.16,
+          roughness: 0.05,
+          metalness: 0.05,
+          ior: 1.48,
+          reflectivity: 1.0,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04,
+          depthWrite: false
+        });
 
-      const GLOBE_RADIUS = 2.2;
-      const GROUND_Y = -1.62;
+    const glassSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(GLOBE_RADIUS, isMobile ? 28 : 64, isMobile ? 28 : 64),
+      glassMat
+    );
+    glassSphere.renderOrder = 10;
+    globeGroup.add(glassSphere);
 
-      const woodMat = new THREE.MeshStandardMaterial({ color: 0x26140c, roughness: 0.25, metalness: 0.1 });
-      const brassMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.22, metalness: 0.88 });
+    // ==========================================
+    // 3. PROCEDURAL PARIS SCENE & PHOTOREAL EIFFEL TOWER
+    // ==========================================
+    const parisGroup = new THREE.Group();
+    globeGroup.add(parisGroup);
 
-      const baseBatcher = createGeometryBatcher();
-      const cylSegs = isMobile ? 40 : 64;
-      baseBatcher.add(new THREE.CylinderGeometry(1.95, 2.28, 0.85, cylSegs), woodMat, [0, -2.28, 0]);
-      baseBatcher.add(new THREE.CylinderGeometry(2.32, 2.42, 0.22, cylSegs), woodMat, [0, -2.78, 0]);
-      baseBatcher.add(new THREE.TorusGeometry(1.93, 0.055, 14, cylSegs), brassMat, [0, -1.86, 0], [Math.PI / 2, 0, 0]);
-      baseBatcher.add(new THREE.TorusGeometry(2.3, 0.045, 14, cylSegs), brassMat, [0, -2.68, 0], [Math.PI / 2, 0, 0]);
-      baseBatcher.build(globeGroup, false, true);
+    const towerGroup = new THREE.Group();
+    towerGroup.position.y = GROUND_Y;
 
-      const windUpKey = new THREE.Group();
-      windUpKey.position.set(0, -2.28, -2.12);
-      const keyBatcher = createGeometryBatcher();
-      keyBatcher.add(new THREE.CylinderGeometry(0.14, 0.16, 0.12, 18), brassMat, null, [Math.PI / 2, 0, 0]);
-      keyBatcher.add(new THREE.CylinderGeometry(0.055, 0.055, 0.55, 14), brassMat, [0, 0, -0.25], [Math.PI / 2, 0, 0]);
-      keyBatcher.add(new THREE.TorusGeometry(0.18, 0.042, 12, 24), brassMat, [-0.17, 0.06, -0.52], null, [1.15, 0.85, 1]);
-      keyBatcher.add(new THREE.TorusGeometry(0.18, 0.042, 12, 24), brassMat, [0.17, 0.06, -0.52], null, [1.15, 0.85, 1]);
-      keyBatcher.add(new THREE.SphereGeometry(0.075, 12, 12), brassMat, [0, 0, -0.52]);
-      keyBatcher.build(windUpKey);
-      globeGroup.add(windUpKey);
+    const stoneBaseMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.78 });
+    const bronzeIronMat = new THREE.MeshStandardMaterial({
+      color: 0x9c7248,
+      emissive: 0x452711,
+      emissiveIntensity: 0.24,
+      roughness: 0.36,
+      metalness: 0.65
+    });
+    const innerGoldIronMat = new THREE.MeshStandardMaterial({
+      color: 0xfbbf24,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.58,
+      roughness: 0.35,
+      metalness: 0.45
+    });
+    const deckPavilionMat = new THREE.MeshStandardMaterial({
+      color: 0xfef3c7,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 0.65,
+      roughness: 0.28
+    });
 
-      const snowMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85, metalness: 0.02 });
-      const groundRadius = Math.sqrt(GLOBE_RADIUS * GLOBE_RADIUS - GROUND_Y * GROUND_Y) - 0.02;
+    const towerBatcher = createGeometryBatcher();
 
-      const snowCap = new THREE.Mesh(
-        new THREE.SphereGeometry(GLOBE_RADIUS - 0.03, isMobile ? 32 : 48, isMobile ? 16 : 24, 0, Math.PI * 2, Math.PI * 0.72, Math.PI * 0.28),
-        snowMat
-      );
-      snowCap.receiveShadow = true;
-      globeGroup.add(snowCap);
+    function getTowerHalfWidth(y) {
+      const t = Math.min(1, Math.max(0, y / 2.74));
+      return 0.038 + 0.175 * Math.pow(1 - t, 1.15) + 0.545 * Math.pow(1 - t, 3.85);
+    }
 
-      const snowFloor = new THREE.Mesh(
-        new THREE.CylinderGeometry(groundRadius, groundRadius * 0.92, 0.14, isMobile ? 32 : 48),
-        snowMat
-      );
-      snowFloor.position.y = GROUND_Y - 0.04;
-      snowFloor.receiveShadow = true;
-      globeGroup.add(snowFloor);
+    function getLegThickness(y) {
+      const t = Math.min(1, Math.max(0, y / 2.74));
+      return 0.165 * Math.pow(1 - t, 1.75) + 0.014;
+    }
 
-      const glassMat = isMobile
-        ? new THREE.MeshStandardMaterial({
-            color: 0xe0f2fe,
-            transparent: true,
-            opacity: 0.18,
-            roughness: 0.08,
-            metalness: 0.15,
-            depthWrite: false
-          })
-        : new THREE.MeshPhysicalMaterial({
-            color: 0xe0f2fe,
-            transparent: true,
-            opacity: 0.16,
-            roughness: 0.05,
-            metalness: 0.05,
-            ior: 1.48,
-            reflectivity: 1.0,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.04,
-            depthWrite: false
-          });
+    const quadSigns = new Array(
+      new Array(-1, -1),
+      new Array(1, -1),
+      new Array(1, 1),
+      new Array(-1, 1)
+    );
 
-      const glassSphere = new THREE.Mesh(
-        new THREE.SphereGeometry(GLOBE_RADIUS, isMobile ? 28 : 64, isMobile ? 28 : 64),
-        glassMat
-      );
-      glassSphere.renderOrder = 10;
-      globeGroup.add(glassSphere);
-      
-      // ==========================================
-      // 3. PROCEDURAL PARIS SCENE & PHOTOREAL EIFFEL TOWER (PART 1)
-      // ==========================================
-      const parisGroup = new THREE.Group();
-      globeGroup.add(parisGroup);
+    const pierTopY = 0.092;
+    const baseW = getTowerHalfWidth(pierTopY);
+    const baseT = getLegThickness(pierTopY);
+    for (let c = 0; c < 4; c++) {
+      const sx = quadSigns[c][0];
+      const sz = quadSigns[c][1];
+      const px = sx * (baseW - baseT * 0.5);
+      const pz = sz * (baseW - baseT * 0.5);
+      towerBatcher.add(new THREE.BoxGeometry(0.26, 0.042, 0.26), stoneBaseMat, [px, 0.021, pz]);
+      towerBatcher.add(new THREE.BoxGeometry(0.22, 0.050, 0.22), stoneBaseMat, [px, 0.064, pz]);
+      towerBatcher.add(new THREE.BoxGeometry(0.225, 0.012, 0.225), snowMat, [px, pierTopY, pz]);
+    }
 
-      const towerGroup = new THREE.Group();
-      towerGroup.position.y = GROUND_Y;
+    const tiers = isMobile ? 22 : 28;
+    const maxLatticeY = 2.74;
+    const legStartY = 0.068;
 
-      const stoneBaseMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.78 });
-      // Outer structural iron (warm Parisian bronze)
-      const bronzeIronMat = new THREE.MeshStandardMaterial({
-        color: 0x9c7248,
-        emissive: 0x452711,
-        emissiveIntensity: 0.24,
-        roughness: 0.36,
-        metalness: 0.65
-      });
-      // Inner lattice core (lit from within by warm golden floodlights like the twilight photo)
-      const innerGoldIronMat = new THREE.MeshStandardMaterial({
-        color: 0xfbbf24,
-        emissive: 0xd97706,
-        emissiveIntensity: 0.58,
-        roughness: 0.35,
-        metalness: 0.45
-      });
-      const deckPavilionMat = new THREE.MeshStandardMaterial({
-        color: 0xfef3c7,
-        emissive: 0xf59e0b,
-        emissiveIntensity: 0.65,
-        roughness: 0.28
-      });
+    for (let i = 0; i < tiers; i++) {
+      const y0 = legStartY + (i / tiers) * (maxLatticeY - legStartY);
+      const y1 = legStartY + ((i + 1) / tiers) * (maxLatticeY - legStartY);
+      const w0 = getTowerHalfWidth(y0);
+      const w1 = getTowerHalfWidth(y1);
+      const th0 = getLegThickness(y0);
+      const th1 = getLegThickness(y1);
 
-      const towerBatcher = createGeometryBatcher();
+      const chordR = 0.0125 * (1 - (i / tiers) * 0.55);
+      const braceR = 0.0044 * (1 - (i / tiers) * 0.45);
 
-      // Authentic sweeping Gustave Eiffel silhouette (wide base, dramatic waist above 2nd deck)
-      function getTowerHalfWidth(y) {
-        const t = Math.min(1, Math.max(0, y / 2.74));
-        return 0.038 + 0.175 * Math.pow(1 - t, 1.15) + 0.545 * Math.pow(1 - t, 3.85);
-      }
-
-      // Leg box-girder depth tapers sharply as the 4 legs converge into the upper shaft
-      function getLegThickness(y) {
-        const t = Math.min(1, Math.max(0, y / 2.74));
-        return 0.165 * Math.pow(1 - t, 1.75) + 0.014;
-      }
-
-      const quadSigns = new Array(
-        new Array(-1, -1),
-        new Array(1, -1),
-        new Array(1, 1),
-        new Array(-1, 1)
-      );
-
-      // 1. Stepped Masonry Foundation Piers centered under the legs
-      const pierTopY = 0.092;
-      const baseW = getTowerHalfWidth(pierTopY);
-      const baseT = getLegThickness(pierTopY);
       for (let c = 0; c < 4; c++) {
         const sx = quadSigns[c][0];
         const sz = quadSigns[c][1];
-        const px = sx * (baseW - baseT * 0.5);
-        const pz = sz * (baseW - baseT * 0.5);
-        towerBatcher.add(new THREE.BoxGeometry(0.26, 0.042, 0.26), stoneBaseMat, [px, 0.021, pz]);
-        towerBatcher.add(new THREE.BoxGeometry(0.22, 0.050, 0.22), stoneBaseMat, [px, 0.064, pz]);
-        towerBatcher.add(new THREE.BoxGeometry(0.225, 0.012, 0.225), snowMat, [px, pierTopY, pz]);
-      }
+        const nx = quadSigns[(c + 1) % 4][0];
+        const nz = quadSigns[(c + 1) % 4][1];
 
-      // 2. 4-Chord Box-Girder Legs & Golden Inner Lattice Tiers
-      const tiers = isMobile ? 22 : 28;
-      const maxLatticeY = 2.74;
-      const legStartY = 0.068;
+        const oo0 = new THREE.Vector3(sx * w0, y0, sz * w0);
+        const oo1 = new THREE.Vector3(sx * w1, y1, sz * w1);
+        const ox0 = new THREE.Vector3(sx * (w0 - th0), y0, sz * w0);
+        const ox1 = new THREE.Vector3(sx * (w1 - th1), y1, sz * w1);
+        const oz0 = new THREE.Vector3(sx * w0, y0, sz * (w0 - th0));
+        const oz1 = new THREE.Vector3(sx * w1, y1, sz * (w1 - th1));
+        const ii0 = new THREE.Vector3(sx * (w0 - th0), y0, sz * (w0 - th0));
+        const ii1 = new THREE.Vector3(sx * (w1 - th1), y1, sz * (w1 - th1));
 
-      for (let i = 0; i < tiers; i++) {
-        const y0 = legStartY + (i / tiers) * (maxLatticeY - legStartY);
-        const y1 = legStartY + ((i + 1) / tiers) * (maxLatticeY - legStartY);
-        const w0 = getTowerHalfWidth(y0);
-        const w1 = getTowerHalfWidth(y1);
-        const th0 = getLegThickness(y0);
-        const th1 = getLegThickness(y1);
+        towerBatcher.addStrut(oo0, oo1, chordR, chordR, bronzeIronMat);
+        towerBatcher.addStrut(ox0, ox1, chordR * 0.86, chordR * 0.86, bronzeIronMat);
+        towerBatcher.addStrut(oz0, oz1, chordR * 0.86, chordR * 0.86, bronzeIronMat);
+        towerBatcher.addStrut(ii0, ii1, chordR * 0.84, chordR * 0.84, innerGoldIronMat);
 
-        const chordR = 0.0125 * (1 - (i / tiers) * 0.55);
-        const braceR = 0.0044 * (1 - (i / tiers) * 0.45);
+        towerBatcher.addStrut(oo1, ox1, braceR, braceR, bronzeIronMat);
+        towerBatcher.addStrut(oo1, oz1, braceR, braceR, bronzeIronMat);
+        towerBatcher.addStrut(ox1, ii1, braceR * 0.9, braceR * 0.9, innerGoldIronMat);
+        towerBatcher.addStrut(oz1, ii1, braceR * 0.9, braceR * 0.9, innerGoldIronMat);
 
-        for (let c = 0; c < 4; c++) {
-          const sx = quadSigns[c][0];
-          const sz = quadSigns[c][1];
-          const nx = quadSigns[(c + 1) % 4][0];
-          const nz = quadSigns[(c + 1) % 4][1];
+        towerBatcher.addStrut(oo0, ox1, braceR * 0.85, braceR * 0.85, innerGoldIronMat);
+        towerBatcher.addStrut(ox0, oo1, braceR * 0.85, braceR * 0.85, innerGoldIronMat);
+        towerBatcher.addStrut(oo0, oz1, braceR * 0.85, braceR * 0.85, innerGoldIronMat);
+        towerBatcher.addStrut(oz0, oo1, braceR * 0.85, braceR * 0.85, innerGoldIronMat);
+        towerBatcher.addStrut(ox0, ii1, braceR * 0.8, braceR * 0.8, innerGoldIronMat);
+        towerBatcher.addStrut(oz0, ii1, braceR * 0.8, braceR * 0.8, innerGoldIronMat);
 
-          const oo0 = new THREE.Vector3(sx * w0, y0, sz * w0);
-          const oo1 = new THREE.Vector3(sx * w1, y1, sz * w1);
-          const ox0 = new THREE.Vector3(sx * (w0 - th0), y0, sz * w0);
-          const ox1 = new THREE.Vector3(sx * (w1 - th1), y1, sz * w1);
-          const oz0 = new THREE.Vector3(sx * w0, y0, sz * (w0 - th0));
-          const oz1 = new THREE.Vector3(sx * w1, y1, sz * (w1 - th1));
-          const ii0 = new THREE.Vector3(sx * (w0 - th0), y0, sz * (w0 - th0));
-          const ii1 = new THREE.Vector3(sx * (w1 - th1), y1, sz * (w1 - th1));
-
-          // Outer corner chords in bronze; inner chords & braces in warm golden-lit iron
-          towerBatcher.addStrut(oo0, oo1, chordR, chordR, bronzeIronMat);
-          towerBatcher.addStrut(ox0, ox1, chordR * 0.86, chordR * 0.86, bronzeIronMat);
-          towerBatcher.addStrut(oz0, oz1, chordR * 0.86, chordR * 0.86, bronzeIronMat);
-          towerBatcher.addStrut(ii0, ii1, chordR * 0.84, chordR * 0.84, innerGoldIronMat);
-
-          // Horizontal ties & dense X-bracing on all 4 leg faces
-          towerBatcher.addStrut(oo1, ox1, braceR, braceR, bronzeIronMat);
-          towerBatcher.addStrut(oo1, oz1, braceR, braceR, bronzeIronMat);
-          towerBatcher.addStrut(ox1, ii1, braceR * 0.9, braceR * 0.9, innerGoldIronMat);
-          towerBatcher.addStrut(oz1, ii1, braceR * 0.9, braceR * 0.9, innerGoldIronMat);
-
-          towerBatcher.addStrut(oo0, ox1, braceR * 0.85, braceR * 0.85, innerGoldIronMat);
-          towerBatcher.addStrut(ox0, oo1, braceR * 0.85, braceR * 0.85, innerGoldIronMat);
-          towerBatcher.addStrut(oo0, oz1, braceR * 0.85, braceR * 0.85, innerGoldIronMat);
-          towerBatcher.addStrut(oz0, oo1, braceR * 0.85, braceR * 0.85, innerGoldIronMat);
-          towerBatcher.addStrut(ox0, ii1, braceR * 0.8, braceR * 0.8, innerGoldIronMat);
-          towerBatcher.addStrut(oz0, ii1, braceR * 0.8, braceR * 0.8, innerGoldIronMat);
-
-          // Dense cross-tower X-lattice above the 1st platform (y >= 0.68)
-          if (y0 >= 0.66) {
-            const nextOO0 = new THREE.Vector3(nx * w0, y0, nz * w0);
-            const nextOO1 = new THREE.Vector3(nx * w1, y1, nz * w1);
-            towerBatcher.addStrut(oo1, nextOO1, braceR * 1.0, braceR * 1.0, bronzeIronMat);
-            towerBatcher.addStrut(oo0, nextOO1, braceR * 0.95, braceR * 0.95, innerGoldIronMat);
-            towerBatcher.addStrut(nextOO0, oo1, braceR * 0.95, braceR * 0.95, innerGoldIronMat);
-          }
+        if (y0 >= 0.66) {
+          const nextOO0 = new THREE.Vector3(nx * w0, y0, nz * w0);
+          const nextOO1 = new THREE.Vector3(nx * w1, y1, nz * w1);
+          towerBatcher.addStrut(oo1, nextOO1, braceR * 1.0, braceR * 1.0, bronzeIronMat);
+          towerBatcher.addStrut(oo0, nextOO1, braceR * 0.95, braceR * 0.95, innerGoldIronMat);
+          towerBatcher.addStrut(nextOO0, oo1, braceR * 0.95, braceR * 0.95, innerGoldIronMat);
         }
       }
-
-      // 3. Sweeping Semicircular Arches + Iconic Diamond-Lattice Frieze Band Below 1st Floor
+    }
       const deck1Y = 0.68;
-      const friezeBotY = 0.56; // Horizontal belt just below 1st floor
+      const friezeBotY = 0.56;
       const archBaseY = pierTopY;
       const archHeight = friezeBotY - archBaseY;
-      // Tuck arch feet cleanly inside the inner leg chords so nothing pokes out the sides
       const archHalfSpan = getTowerHalfWidth(archBaseY) - getLegThickness(archBaseY) * 0.75;
       const archSegments = isMobile ? 12 : 22;
 
@@ -600,13 +660,11 @@
         const rotY = (c * Math.PI) / 2;
         const rotMat = new THREE.Matrix4().makeRotationY(rotY);
 
-        // 3a. Horizontal iron belt at friezeBotY (tucked slightly inside outer edge)
         const beltW = getTowerHalfWidth(friezeBotY) - 0.016;
         const pBeltL = new THREE.Vector3(-beltW, friezeBotY, beltW).applyMatrix4(rotMat);
         const pBeltR = new THREE.Vector3(beltW, friezeBotY, beltW).applyMatrix4(rotMat);
         towerBatcher.addStrut(pBeltL, pBeltR, 0.008, 0.008, bronzeIronMat);
 
-        // 3b. Dense X-crossed diamond frieze band between friezeBotY (0.56) and deck1Y (0.68)
         const topW = getTowerHalfWidth(deck1Y) - 0.016;
         const friezeCols = 14;
         for (let k = 0; k < friezeCols; k++) {
@@ -620,7 +678,6 @@
           towerBatcher.addStrut(b1, t0, 0.0036, 0.0036, bronzeIronMat);
         }
 
-        // 3c. Double-ribbed semicircular arch kissing the frieze belt at its crown
         for (let s = 0; s < archSegments; s++) {
           const a0 = (s / archSegments) * Math.PI;
           const a1 = ((s + 1) / archSegments) * Math.PI;
@@ -630,7 +687,6 @@
           const z0Out = getTowerHalfWidth(y0Out) - 0.018;
           const z1Out = getTowerHalfWidth(y1Out) - 0.018;
 
-          // Clamp horizontal X so the arch never protrudes wider than the sloped legs at height y
           const maxX0 = getTowerHalfWidth(y0Out) - getLegThickness(y0Out) * 0.45;
           const maxX1 = getTowerHalfWidth(y1Out) - getLegThickness(y1Out) * 0.45;
           const x0Out = THREE.MathUtils.clamp(Math.cos(a0) * archHalfSpan, -maxX0, maxX0);
@@ -654,7 +710,6 @@
           towerBatcher.addStrut(p0Out, p0In, 0.004, 0.004, innerGoldIronMat);
           towerBatcher.addStrut(p0Out, p1In, 0.0038, 0.0038, innerGoldIronMat);
 
-          // Short spandrel struts only where the arch sits inside the frieze belt width
           if (Math.abs(x0Out) < beltW - 0.03 && y0Out < friezeBotY - 0.01) {
             const beltPt = new THREE.Vector3(x0Out, friezeBotY, beltW).applyMatrix4(rotMat);
             towerBatcher.addStrut(p0Out, beltPt, 0.0036, 0.0036, bronzeIronMat);
@@ -663,28 +718,23 @@
       }
 
       function addDetailedDeck(y, halfSize, height, isFirstDeck = false, isSecondDeck = false) {
-        // Main structural steel apron
         towerBatcher.add(new THREE.BoxGeometry(halfSize * 2, height * 0.52, halfSize * 2), bronzeIronMat, [0, y - height * 0.18, 0]);
 
-        // Illuminated glass gallery pavilion
         const pavW = halfSize * 1.78;
         const pavH = height * 0.85;
         towerBatcher.add(new THREE.BoxGeometry(pavW, pavH, pavW), deckPavilionMat, [0, y + height * 0.34, 0]);
         towerBatcher.add(new THREE.BoxGeometry(pavW * 1.06, height * 0.20, pavW * 1.06), bronzeIronMat, [0, y + height * 0.80, 0]);
 
-        // Second deck has the real tower's distinctive stepped upper gallery tier
         if (isSecondDeck) {
           const upperW = pavW * 0.78;
           towerBatcher.add(new THREE.BoxGeometry(upperW, pavH * 0.75, upperW), deckPavilionMat, [0, y + height * 1.15, 0]);
           towerBatcher.add(new THREE.BoxGeometry(upperW * 1.08, height * 0.18, upperW * 1.08), bronzeIronMat, [0, y + height * 1.56, 0]);
         }
 
-        // Cantilevered outer balcony promenade + snow dusting
         const overhang = halfSize * 2.20;
         towerBatcher.add(new THREE.BoxGeometry(overhang, height * 0.26, overhang), bronzeIronMat, [0, y + height * 0.06, 0]);
         towerBatcher.add(new THREE.BoxGeometry(overhang * 1.01, 0.011, overhang * 1.01), snowMat, [0, y + height * 0.20, 0]);
 
-        // Double-rail perimeter balustrade
         const rHalf = overhang * 0.495;
         const railTopY = y + height * 0.20 + 0.034;
         const railMidY = y + height * 0.20 + 0.017;
@@ -706,7 +756,6 @@
           towerBatcher.addStrut(cornersMid[i], cornersTop[i], 0.003, 0.003, bronzeIronMat);
         }
 
-        // Corner pavilion kiosks on the 1st platform
         if (isFirstDeck) {
           const kOff = halfSize * 0.88;
           for (let q = 0; q < 4; q++) {
@@ -718,26 +767,22 @@
         }
       }
 
-      // 1st Platform (y = 0.68) & 2nd Double-Tiered Platform (y = 1.46)
       addDetailedDeck(0.68, getTowerHalfWidth(0.68) * 1.06, 0.068, true, false);
       addDetailedDeck(1.46, getTowerHalfWidth(1.46) * 1.14, 0.054, false, true);
 
-      // 3rd-Level Summit Platform, Flared Crow's Nest, Cupola & Tall Broadcast Spire (matches photo top)
       const sumY = 2.72;
       towerBatcher.add(new THREE.BoxGeometry(0.16, 0.032, 0.16), bronzeIronMat, [0, sumY, 0]);
       towerBatcher.add(new THREE.CylinderGeometry(0.054, 0.064, 0.10, 16), deckPavilionMat, [0, sumY + 0.065, 0]);
       towerBatcher.add(new THREE.CylinderGeometry(0.072, 0.072, 0.016, 16), bronzeIronMat, [0, sumY + 0.12, 0]);
-      // Upper open observation ring & cupola dome
       towerBatcher.add(new THREE.CylinderGeometry(0.044, 0.054, 0.055, 14), bronzeIronMat, [0, sumY + 0.155, 0]);
       towerBatcher.add(new THREE.SphereGeometry(0.046, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), bronzeIronMat, [0, sumY + 0.182, 0]);
-      // Tall slender broadcast antenna needle
       towerBatcher.add(new THREE.CylinderGeometry(0.015, 0.025, 0.15, 10), bronzeIronMat, [0, sumY + 0.28, 0]);
       towerBatcher.add(new THREE.CylinderGeometry(0.007, 0.014, 0.16, 10), bronzeIronMat, [0, sumY + 0.43, 0]);
       towerBatcher.add(new THREE.CylinderGeometry(0.002, 0.006, 0.14, 8), bronzeIronMat, [0, sumY + 0.57, 0]);
 
+      // Skip expensive thin-strut shadow map rasterization on mobile GPUs
       towerBatcher.build(towerGroup, !isMobile, !isMobile);
 
-      // Summit Lighthouse Beacon
       const beacon = new THREE.Mesh(
         new THREE.SphereGeometry(0.022, 10, 10),
         new THREE.MeshBasicMaterial({ color: 0xfef08a })
@@ -745,7 +790,7 @@
       beacon.position.y = sumY + 0.65;
       towerGroup.add(beacon);
 
-      // Warm Golden Floodlights illuminating the core & underside of the 1st platform
+      // Single combined floodlight on mobile vs. dual floodlights on desktop
       const towerGlow = new THREE.PointLight(0xffb703, isMobile ? 5.2 : 4.2, 5.5);
       towerGlow.position.set(0, isMobile ? 0.95 : 1.05, 0);
       towerGroup.add(towerGlow);
@@ -791,9 +836,8 @@
       towerGroup.add(sparkleInstanced);
 
       parisGroup.add(towerGroup);
-
       // ==========================================
-      // CHAMP DE MARS, HAUSSMANN BUILDINGS, LAMPS & TREES
+      // CHAMP DE MARS, HAUSSMANN BUILDING, LAMPS & TREES
       // ==========================================
       const sceneBatcher = createGeometryBatcher();
       const pathMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.9 });
@@ -887,9 +931,8 @@
 
       addWinterTree(-0.42, -1.24, 0.90);
       addWinterTree(0.42, -1.24, 0.90);
-      
       // ==========================================
-      // ARC DE TRIOMPHE (VIEWER'S LEFT: +X, -Z) - FULL VAULTED & SCULPTED MODEL
+      // ARC DE TRIOMPHE (VIEWER'S LEFT: +X, -Z)
       // ==========================================
       function addArcDeTriomphe(x, z, rotY) {
         const mRot = new THREE.Matrix4().makeRotationY(rotY);
@@ -923,31 +966,25 @@
           sceneBatcher.add(g, mat);
         }
 
-        // Dimensions (total height ~0.78, width ~0.60, depth ~0.34)
         const totalW = 0.58;
         const totalD = 0.32;
-        const archHalfW = 0.105; // Main central passage half-width
-        const pierW = (totalW - archHalfW * 2) / 2; // 0.185 per pier
-        const pierCenterX = archHalfW + pierW / 2; // 0.1975
-        const springY = 0.31; // Height where main semicircle arch springs
-        const archCrownY = springY + archHalfW; // 0.415
+        const archHalfW = 0.105;
+        const pierW = (totalW - archHalfW * 2) / 2;
+        const pierCenterX = archHalfW + pierW / 2;
+        const springY = 0.31;
 
-        // 1. Stepped Base Plinths under Left & Right Piers (open central passageway)
         for (const side of new Array(-1, 1)) {
           const px = side * pierCenterX;
           addPart(new THREE.BoxGeometry(pierW + 0.036, 0.024, totalD + 0.036), arcTrimMat, px, 0.012, 0);
           addPart(new THREE.BoxGeometry(pierW + 0.020, 0.028, totalD + 0.020), arcStoneMat, px, 0.038, 0);
 
-          // Pier split front/back around the transverse side arch (opening width = 0.095, height = 0.24)
-          const sideLegD = (totalD - 0.095) / 2; // 0.1125
-          const sideLegZ = 0.095 / 2 + sideLegD / 2; // 0.10375
+          const sideLegD = (totalD - 0.095) / 2;
+          const sideLegZ = 0.095 / 2 + sideLegD / 2;
           for (const zSign of new Array(-1, 1)) {
             addPart(new THREE.BoxGeometry(pierW, 0.24, sideLegD), arcStoneMat, px, 0.172, zSign * sideLegZ);
           }
-          // Upper pier masonry above the transverse side arch (y = 0.292 to springY = 0.31, plus up to 0.44)
           addPart(new THREE.BoxGeometry(pierW, 0.15, totalD), arcStoneMat, px, 0.365, 0);
 
-          // Clean semicircular arch header & spandrel over the transverse side passage (±X)
           const sideArchShape = new THREE.Shape();
           const rSide = 0.0475;
           const archHeadTop = 0.062;
@@ -958,75 +995,56 @@
           sideArchShape.closePath();
 
           const sideArchGeom = new THREE.ExtrudeGeometry(sideArchShape, { depth: pierW, bevelEnabled: false });
-          sideArchGeom.rotateY(Math.PI / 2); // Align extrusion along X (pier width)
-          sideArchGeom.translate(-pierW / 2, 0, 0); // Center on pier X
+          sideArchGeom.rotateY(Math.PI / 2);
+          sideArchGeom.translate(-pierW / 2, 0, 0);
           addPart(sideArchGeom, arcStoneMat, px, 0.24, 0);
 
-
-          // Impost molding band at arch springing level
           addPart(new THREE.BoxGeometry(pierW + 0.024, 0.018, totalD + 0.024), arcTrimMat, px, springY, 0);
 
-          // 2. Monumental High-Relief Sculptural Panels on Front & Back Pier Faces (La Marseillaise, etc.)
           for (const fSign of new Array(-1, 1)) {
             const fz = fSign * (totalD / 2 + 0.008);
-            // Outer molded relief frame
             addPart(new THREE.BoxGeometry(pierW * 0.76, 0.18, 0.012), arcTrimMat, px, 0.185, fz);
-            // Sculpted relief cluster inside frame
             addPart(new THREE.BoxGeometry(pierW * 0.54, 0.145, 0.018), arcReliefMat, px, 0.182, fz + fSign * 0.004);
-            // Upper rectangular relief tablet above the main statues
             addPart(new THREE.BoxGeometry(pierW * 0.76, 0.072, 0.014), arcReliefMat, px, 0.37, fz);
           }
         }
 
-        // 3. True Semicircular Main Barrel Vault & Spandrel Masonry (y = springY to 0.44)
         const vaultSegs = 14;
         for (let s = 0; s < vaultSegs; s++) {
           const a0 = (s / vaultSegs) * Math.PI;
           const a1 = ((s + 1) / vaultSegs) * Math.PI;
           const aMid = (a0 + a1) * 0.5;
 
-          // Vault stone ring (voussoirs)
           const rArch = archHalfW + 0.012;
           const vx = Math.cos(aMid) * rArch;
           const vy = springY + Math.sin(aMid) * rArch;
           addPart(new THREE.BoxGeometry(0.028, 0.026, totalD + 0.016), arcTrimMat, vx, vy, 0, 0, 0, aMid - Math.PI / 2);
 
-          // Spandrel infill block from arch extrados up to the entablature soffit (y = 0.445)
           const spandrelBot = springY + Math.sin(aMid) * (archHalfW + 0.018);
           const spandrelTop = 0.445;
           const spandrelH = Math.max(0.012, spandrelTop - spandrelBot);
           addPart(new THREE.BoxGeometry(0.032, spandrelH, totalD), arcStoneMat, Math.cos(aMid) * (archHalfW + 0.012), spandrelBot + spandrelH / 2, 0);
         }
 
-        // 4. Lower Cornice, Continuous Battle Frieze & Bracketed Main Cornice
-        // Architrave & lower molding
         addPart(new THREE.BoxGeometry(totalW + 0.026, 0.022, totalD + 0.026), arcTrimMat, 0, 0.45, 0);
-        // Sculpted battle frieze band wrapping all 4 sides
         addPart(new THREE.BoxGeometry(totalW + 0.014, 0.056, totalD + 0.014), arcReliefMat, 0, 0.488, 0);
-        // Deep overhanging main cornice
         addPart(new THREE.BoxGeometry(totalW + 0.056, 0.028, totalD + 0.056), arcTrimMat, 0, 0.528, 0);
-        // Rhythmic cornice brackets (modillions) along front & back
         for (let b = -6; b <= 6; b++) {
           for (const fSign of new Array(-1, 1)) {
             addPart(new THREE.BoxGeometry(0.014, 0.016, 0.018), arcTrimMat, b * 0.042, 0.512, fSign * (totalD / 2 + 0.016));
           }
         }
 
-        // 5. Tall Attic Story with Circular Shield Medallions & Stepped Crown
         addPart(new THREE.BoxGeometry(totalW + 0.014, 0.135, totalD + 0.014), arcStoneMat, 0, 0.608, 0);
 
-        // Rectangular attic pilasters & circular shield medallions around all 4 faces (matches reference!)
         for (let m = -4; m <= 4; m++) {
           const mx = m * 0.058;
           for (const fSign of new Array(-1, 1)) {
             const fz = fSign * (totalD / 2 + 0.010);
-            // Vertical pilaster divider
             addPart(new THREE.BoxGeometry(0.010, 0.115, 0.010), arcTrimMat, mx + 0.029, 0.608, fz);
-            // Circular sculpted shield medallion
             addPart(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 12), arcReliefMat, mx, 0.608, fz, Math.PI / 2, 0, 0);
           }
         }
-        // Side face medallions (±X)
         for (let ms = -2; ms <= 2; ms++) {
           const mz = ms * 0.056;
           for (const sSign of new Array(-1, 1)) {
@@ -1035,20 +1053,17 @@
           }
         }
 
-        // Upper attic cornice, stepped crown & snow roof terrace
         addPart(new THREE.BoxGeometry(totalW + 0.044, 0.024, totalD + 0.044), arcTrimMat, 0, 0.686, 0);
         addPart(new THREE.BoxGeometry(totalW - 0.04, 0.036, totalD - 0.04), arcStoneMat, 0, 0.715, 0);
         addPart(new THREE.BoxGeometry(totalW - 0.03, 0.014, totalD - 0.03), snowMat, 0, 0.738, 0);
 
-        // 6. Tomb of the Unknown Soldier & Glowing Eternal Flame beneath the center vault
         addPart(new THREE.BoxGeometry(0.08, 0.012, 0.05), arcTrimMat, 0, 0.006, 0);
         addPart(new THREE.ConeGeometry(0.016, 0.038, 8), windowGlowMat, 0, 0.028, 0);
       }
 
       addArcDeTriomphe(1.00, -0.46, -0.55);
-
       // ==========================================
-      // SACRÉ-CŒUR BASILICA (BACK-RIGHT: -X, +Z) - FULL 5-DOME & CAMPANILE MODEL
+      // SACRÉ-CŒUR BASILICA (BACK-RIGHT: -X, +Z)
       // ==========================================
       const sacreStoneMat = new THREE.MeshStandardMaterial({
         color: 0xf8fafc,
@@ -1097,13 +1112,9 @@
           return geom;
         }
 
-        // Helper for each Romano-Byzantine dome + windowed drum + lantern spire
         function addByzantineDome(dx, baseY, dz, radius, drumH, domeStretchY, spireH) {
-          // Drum base cornice
           addPart(new THREE.CylinderGeometry(radius * 1.06, radius * 1.08, 0.022, 16), sacreTrimMat, dx, baseY + 0.011, dz);
-          // Cylindrical drum
           addPart(new THREE.CylinderGeometry(radius * 0.96, radius, drumH, 16), sacreStoneMat, dx, baseY + 0.022 + drumH / 2, dz);
-          // Dark recessed vertical lancet windows around drum
           const winCount = radius > 0.08 ? 12 : 8;
           for (let w = 0; w < winCount; w++) {
             const ang = (w / winCount) * Math.PI * 2;
@@ -1111,40 +1122,29 @@
             const wz = dz + Math.sin(ang) * (radius * 0.985);
             addPart(new THREE.BoxGeometry(0.010, drumH * 0.56, 0.010), sacreRecessMat, wx, baseY + 0.022 + drumH * 0.52, wz, 0, -ang, 0);
           }
-          // Upper drum cornice
           const domeBaseY = baseY + 0.022 + drumH;
           addPart(new THREE.CylinderGeometry(radius * 1.05, radius * 1.03, 0.02, 16), sacreTrimMat, dx, domeBaseY + 0.01, dz);
-          // Elongated ovoid white dome
           addPart(new THREE.SphereGeometry(radius * 0.99, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), sacreDomeMat, dx, domeBaseY + 0.018, dz, 0, 0, 0, 1, domeStretchY, 1);
-          // Tiered lantern cupola + slender finial
           const lanternY = domeBaseY + 0.018 + radius * 0.99 * domeStretchY;
           addPart(new THREE.CylinderGeometry(radius * 0.22, radius * 0.26, spireH * 0.45, 10), sacreStoneMat, dx, lanternY + spireH * 0.20, dz);
           addPart(new THREE.SphereGeometry(radius * 0.24, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), sacreDomeMat, dx, lanternY + spireH * 0.42, dz, 0, 0, 0, 1, 1.4, 1);
           addPart(new THREE.CylinderGeometry(0.003, 0.008, spireH * 0.55, 6), sacreTrimMat, dx, lanternY + spireH * 0.72, dz);
         }
 
-        // 1. Stepped Base Plinth & Main Cross-Shaped Basilica Body
         addPart(new THREE.BoxGeometry(0.46, 0.028, 0.56), sacreTrimMat, 0, 0.014, 0.02);
-        // Main nave (elongated front-to-back along local Z)
         addPart(new THREE.BoxGeometry(0.32, 0.34, 0.48), sacreStoneMat, 0, 0.198, 0.02);
         addPart(createGable(0.33, 0.09, 0.48), sacreTrimMat, 0, 0.368, 0.02);
-        // Transept cross-wings with pitched gable ends
         addPart(new THREE.BoxGeometry(0.46, 0.31, 0.22), sacreStoneMat, 0, 0.183, 0.04);
         addPart(createGable(0.23, 0.075, 0.46), sacreTrimMat, 0, 0.338, 0.04, 0, Math.PI / 2, 0);
 
-        // Stepped Semicircular Rear Apse (+Z)
         addPart(new THREE.CylinderGeometry(0.155, 0.162, 0.26, 14, 1, false, -Math.PI / 2, Math.PI), sacreStoneMat, 0, 0.158, 0.26);
         addPart(new THREE.CylinderGeometry(0.115, 0.122, 0.33, 14, 1, false, -Math.PI / 2, Math.PI), sacreTrimMat, 0, 0.193, 0.26);
 
-        // 2. Front Stepped Staircase, Triple-Arch Portico & Corner Facade Turrets (-Z faces front)
-        // Grand entrance steps
         addPart(new THREE.BoxGeometry(0.24, 0.016, 0.09), sacreTrimMat, 0, 0.008, -0.34);
         addPart(new THREE.BoxGeometry(0.22, 0.028, 0.06), sacreStoneMat, 0, 0.014, -0.315);
 
-        // Projecting flat-roofed triple-arch porch
         addPart(new THREE.BoxGeometry(0.26, 0.19, 0.085), sacreStoneMat, 0, 0.123, -0.26);
         addPart(new THREE.BoxGeometry(0.28, 0.022, 0.10), sacreTrimMat, 0, 0.225, -0.26);
-        // Three recessed arch openings & double front pillars
         for (const px of new Array(-0.078, 0, 0.078)) {
           addPart(new THREE.BoxGeometry(0.046, 0.13, 0.016), sacreRecessMat, px, 0.095, -0.30);
           addPart(new THREE.CircleGeometry(0.023, 10), windowGlowMat, px, 0.16, -0.309, 0, Math.PI, 0);
@@ -1153,7 +1153,6 @@
           addPart(new THREE.CylinderGeometry(0.008, 0.010, 0.19, 8), sacreTrimMat, colX, 0.123, -0.304);
         }
 
-        // Upper facade relief & flanking slender corner turrets (like the reference image)
         addPart(new THREE.BoxGeometry(0.045, 0.075, 0.012), sacreRecessMat, 0, 0.30, -0.222);
         for (const side of new Array(-1, 1)) {
           const tx = side * 0.155;
@@ -1162,25 +1161,18 @@
           addPart(new THREE.CylinderGeometry(0.002, 0.005, 0.04, 6), sacreTrimMat, tx, 0.47, -0.225);
         }
 
-        // 3. Grand Central Dome with Tall Double-Tier Drum (height ~1.06)
         addPart(new THREE.CylinderGeometry(0.122, 0.128, 0.09, 16), sacreStoneMat, 0, 0.41, 0.03);
         addByzantineDome(0, 0.455, 0.03, 0.112, 0.14, 1.58, 0.16);
 
-        // 4. Four Surrounding Satellite Domes (Quincunx layout matching the reference model)
-        // Two front flanking domes
         addByzantineDome(-0.125, 0.368, -0.10, 0.052, 0.085, 1.48, 0.09);
         addByzantineDome(0.125, 0.368, -0.10, 0.052, 0.085, 1.48, 0.09);
-        // Two transept/rear flanking domes
         addByzantineDome(-0.145, 0.34, 0.12, 0.048, 0.08, 1.48, 0.085);
         addByzantineDome(0.145, 0.34, 0.12, 0.048, 0.08, 1.48, 0.085);
 
-        // 5. Tall Square Rear Campanile Bell Tower (right-rear of apse, matching the reference silhouette)
         const campX = -0.115, campZ = 0.27;
         addPart(new THREE.BoxGeometry(0.105, 0.68, 0.105), sacreStoneMat, campX, 0.368, campZ);
-        // Vertical recessed Gothic/Romanesque panels on campanile faces
         addPart(new THREE.BoxGeometry(0.052, 0.42, 0.110), sacreRecessMat, campX, 0.39, campZ);
         addPart(new THREE.BoxGeometry(0.110, 0.42, 0.052), sacreRecessMat, campX, 0.39, campZ);
-        // Upper belfry cornice, drum, pyramidal-ovoid cap & tall spire (height ~1.04)
         addPart(new THREE.BoxGeometry(0.122, 0.024, 0.122), sacreTrimMat, campX, 0.71, campZ);
         addPart(new THREE.CylinderGeometry(0.044, 0.050, 0.065, 12), sacreStoneMat, campX, 0.755, campZ);
         addPart(new THREE.ConeGeometry(0.048, 0.14, 12), sacreDomeMat, campX, 0.858, campZ);
@@ -1189,9 +1181,8 @@
       }
 
       addSacreCoeur(-0.74, 0.72, 0.56, 1.18);
-
       // ==========================================
-      // LOUVRE GLASS PYRAMID (VIEWER'S RIGHT: -X, -Z) - TRUE STRAIGHT DIAMOND GRID
+      // LOUVRE GLASS PYRAMID (VIEWER'S RIGHT: -X, -Z)
       // ==========================================
       const pyrX = -0.96, pyrZ = -0.16;
       const pyrSize = 0.64, pyrHeight = 0.50;
@@ -1200,11 +1191,9 @@
       const pyrRotY = 0.25;
       const pyrApex = new THREE.Vector3(pyrX, pyrBaseY + pyrHeight, pyrZ);
 
-      // 1. Clean Stone Plinth (clear of Eiffel Tower piers)
       const plinthMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.72 });
       sceneBatcher.add(new THREE.BoxGeometry(pyrSize + 0.05, 0.014, pyrSize + 0.05), plinthMat, [pyrX, GROUND_Y + 0.007, pyrZ], [0, pyrRotY, 0]);
 
-      // Compute rotated pyramid base corners
       const pyrCorners = new Array(4);
       const localOffsets = new Array(
         new Array(-pyrHalf, -pyrHalf),
@@ -1232,7 +1221,6 @@
         roughness: 0.25
       });
 
-      // 2. True Straight Parallel Diagonal Mullions (Forming Crisp Diamond Panes)
       const diamondDivs = isMobile ? 7 : 12;
       const pBase = new THREE.Vector3();
       const pEdge = new THREE.Vector3();
@@ -1245,26 +1233,20 @@
         const cA = pyrCorners[i];
         const cB = pyrCorners[(i + 1) % 4];
 
-        // Bold dark corner hip edges & base perimeter frame
         sceneBatcher.addStrut(cA, pyrApex, 0.0068, 0.0068, darkExteriorFrameMat);
         sceneBatcher.addStrut(cA, cB, 0.0068, 0.0068, darkExteriorFrameMat);
 
-        // Straight lines parallel to the two sloping edges (true diamond grid)
         for (let k = 1; k < diamondDivs; k++) {
           const t = k / diamondDivs;
-
-          // Family 1: parallel to edge (cB -> pyrApex)
           pBase.lerpVectors(cA, cB, t);
           pEdge.lerpVectors(cA, pyrApex, t);
           sceneBatcher.addStrut(pBase, pEdge, 0.0022, 0.0022, darkExteriorFrameMat);
 
-          // Family 2: parallel to edge (cA -> pyrApex)
           pBase.lerpVectors(cA, cB, 1 - t);
           pEdge.lerpVectors(cB, pyrApex, t);
           sceneBatcher.addStrut(pBase, pEdge, 0.0022, 0.0022, darkExteriorFrameMat);
         }
 
-        // 3. Delicate Golden Space-Frame Lattice Just Behind Each Glass Face (no center cylinder)
         const faceCenter = new THREE.Vector3().addVectors(cA, cB).multiplyScalar(0.5);
         const faceNormal = new THREE.Vector3().subVectors(faceCenter, new THREE.Vector3(pyrX, pyrBaseY, pyrZ)).normalize();
         const trussLevels = new Array(0.15, 0.32, 0.49, 0.66, 0.82);
@@ -1298,16 +1280,15 @@
         }
       }
 
-      // 4. Rich Warm Golden Glass Shell (aligned flush with the 4 corner edges)
       const pyrGlassCanvas = document.createElement('canvas');
       pyrGlassCanvas.width = 64;
       pyrGlassCanvas.height = 256;
       const gCtx = pyrGlassCanvas.getContext('2d');
       const gGrad = gCtx.createLinearGradient(0, 256, 0, 0);
-      gGrad.addColorStop(0.0, 'rgba(254, 240, 138, 0.85)'); // Bright golden uplights along base
-      gGrad.addColorStop(0.35, 'rgba(245, 158, 11, 0.65)'); // Rich warm amber mid-section
-      gGrad.addColorStop(0.75, 'rgba(217, 119, 6, 0.50)');  // Deep golden-amber upper section
-      gGrad.addColorStop(1.0, 'rgba(180, 83, 9, 0.42)');    // Warm bronze-gold apex
+      gGrad.addColorStop(0.0, 'rgba(254, 240, 138, 0.85)');
+      gGrad.addColorStop(0.35, 'rgba(245, 158, 11, 0.65)');
+      gGrad.addColorStop(0.75, 'rgba(217, 119, 6, 0.50)');
+      gGrad.addColorStop(1.0, 'rgba(180, 83, 9, 0.42)');
       gCtx.fillStyle = gGrad;
       gCtx.fillRect(0, 0, 64, 256);
       const pyrGlassTex = new THREE.CanvasTexture(pyrGlassCanvas);
@@ -1322,12 +1303,11 @@
         })
       );
       pyramidGlass.position.set(pyrX, pyrBaseY + pyrHeight / 2, pyrZ);
-      pyramidGlass.rotation.y = pyrRotY;
+      pyramidGlass.rotation.y = pyrRotY + Math.PI / 4;
       pyramidGlass.renderOrder = 6;
       parisGroup.add(pyramidGlass);
-
       // ==========================================
-      // NOTRE-DAME DE PARIS (BACK-LEFT: +X, +Z) - ARCHITECTURAL DETAIL
+      // NOTRE-DAME DE PARIS (BACK-LEFT: +X, +Z)
       // ==========================================
       function addNotreDame(x, z, rotY) {
         const mRot = new THREE.Matrix4().makeRotationY(rotY);
@@ -1360,11 +1340,9 @@
           sceneBatcher.add(g, mat);
         }
 
-        // 1. Main Gothic Nave, Transept Cross-Wings & Semicircular Rear Apse
         addPart(new THREE.BoxGeometry(0.38, 0.52, 0.64), ndStoneMat, 0, 0.26, 0.04);
         addPart(new THREE.BoxGeometry(0.48, 0.50, 0.16), ndStoneMat, 0, 0.25, 0.06);
 
-        // Helper for exact axis-aligned pitched gable roofs
         function createGableRoof(width, height, length) {
           const shape = new THREE.Shape();
           shape.moveTo(-width / 2, 0);
@@ -1372,95 +1350,73 @@
           shape.lineTo(0, height);
           shape.closePath();
           const geom = new THREE.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
-          geom.translate(0, 0, -length / 2); // Center along Z
+          geom.translate(0, 0, -length / 2);
           return geom;
         }
 
-        // Nave pitched roof (aligned cleanly along local Z)
         addPart(createGableRoof(0.39, 0.22, 0.64), ndRoofMat, 0, 0.52, 0.04);
-        // Transept pitched roof (rotated 90° around Y to run cleanly along local X)
         addPart(createGableRoof(0.17, 0.15, 0.48), ndRoofMat, 0, 0.50, 0.06, 0, Math.PI / 2, 0);
-
-        // Thin snow line along the top nave ridge
         addPart(new THREE.BoxGeometry(0.026, 0.014, 0.62), snowMat, 0, 0.74, 0.04);
 
-        // Semicircular apse at rear (+Z) + conical apse roof
         addPart(new THREE.CylinderGeometry(0.188, 0.19, 0.52, 14, 1, false, -Math.PI / 2, Math.PI), ndStoneMat, 0, 0.26, 0.36);
         addPart(new THREE.ConeGeometry(0.192, 0.22, 14, 1, false, -Math.PI / 2, Math.PI), ndRoofMat, 0, 0.63, 0.36);
 
-        // 2. Twin Iconic Bell Towers & Four Vertical Gothic Buttress Piers
         for (const side of new Array(-1, 1)) {
           const tx = side * 0.148;
-          // Main tower shaft
           addPart(new THREE.BoxGeometry(0.155, 0.92, 0.18), ndStoneMat, tx, 0.46, -0.30);
-          // Stepped upper belfry setback
           addPart(new THREE.BoxGeometry(0.142, 0.24, 0.165), ndTrimMat, tx, 0.80, -0.30);
-          // Ornate stone balustrade cornice & snowy flat tower roof
           addPart(new THREE.BoxGeometry(0.178, 0.032, 0.20), ndTrimMat, tx, 0.925, -0.30);
           addPart(new THREE.BoxGeometry(0.164, 0.022, 0.186), snowMat, tx, 0.95, -0.30);
 
-          // Twin narrow Gothic lancet belfry windows per tower
           for (const sub of new Array(-0.032, 0.032)) {
             addPart(new THREE.PlaneGeometry(0.026, 0.23), windowGlowMat, tx + sub, 0.73, -0.392);
             addPart(new THREE.ConeGeometry(0.015, 0.035, 3), windowGlowMat, tx + sub, 0.86, -0.392);
           }
 
-          // Corner turret spirelets flanking each tower
           for (const corner of new Array(-0.082, 0.082)) {
             addPart(new THREE.CylinderGeometry(0.003, 0.016, 0.09, 6), ndTrimMat, tx + corner, 0.97, -0.38);
           }
         }
 
-        // Four vertical facade buttress piers dividing the west front into three bays
         for (const bx of new Array(-0.222, -0.072, 0.072, 0.222)) {
           addPart(new THREE.BoxGeometry(0.028, 0.66, 0.045), ndTrimMat, bx, 0.33, -0.395);
           addPart(new THREE.ConeGeometry(0.018, 0.055, 4), ndTrimMat, bx, 0.685, -0.395, 0, Math.PI / 4, 0);
         }
 
-        // 3. Three Pointed-Gable Portals (Virgin, Last Judgment, St. Anne)
         for (const px of new Array(-0.148, 0, 0.148)) {
           const isCenter = px === 0;
           const pW = isCenter ? 0.082 : 0.068;
           const pH = isCenter ? 0.16 : 0.14;
           addPart(new THREE.PlaneGeometry(pW, pH), windowGlowMat, px, pH / 2 + 0.01, -0.393);
-          // Pointed triangular Gothic gable hood over each portal
           addPart(new THREE.CylinderGeometry(0.004, pW * 0.72, 0.085, 3), ndTrimMat, px, pH + 0.045, -0.396, 0, 0, 0, 1, 1, 0.35);
         }
 
-        // 4. Gallery of Kings Horizontal Band & Openwork Upper Colonnade
         addPart(new THREE.BoxGeometry(0.47, 0.042, 0.20), ndTrimMat, 0, 0.25, -0.30);
-        // Sculpted niche rhythm along Gallery of Kings
         for (let k = -5; k <= 5; k++) {
           addPart(new THREE.BoxGeometry(0.016, 0.032, 0.012), ndStoneMat, k * 0.038, 0.25, -0.402);
         }
 
-        // Central Rose Window Bay (concentric stained glass rings + tracery frame)
         addPart(new THREE.BoxGeometry(0.15, 0.64, 0.16), ndStoneMat, 0, 0.32, -0.30);
         addPart(new THREE.CircleGeometry(0.082, 20), ndTrimMat, 0, 0.41, -0.382);
         addPart(new THREE.CircleGeometry(0.072, 20), roseOuterMat, 0, 0.41, -0.384);
         addPart(new THREE.CircleGeometry(0.038, 16), roseInnerMat, 0, 0.41, -0.386);
         addPart(new THREE.CircleGeometry(0.014, 12), windowGlowMat, 0, 0.41, -0.388);
 
-        // Openwork Grand Gallery arcade linking the two towers at y = 0.56
         addPart(new THREE.BoxGeometry(0.47, 0.026, 0.20), ndTrimMat, 0, 0.53, -0.30);
         addPart(new THREE.BoxGeometry(0.47, 0.026, 0.20), ndTrimMat, 0, 0.63, -0.30);
         for (let c = -5; c <= 5; c++) {
           addPart(new THREE.CylinderGeometry(0.006, 0.007, 0.08, 6), ndTrimMat, c * 0.038, 0.58, -0.392);
         }
 
-        // 5. Detailed Flying Buttresses & Pinnacles along Both Sides of the Nave
         for (const side of new Array(-1, 1)) {
           for (const bz of new Array(-0.10, 0.14, 0.28)) {
-            // Outer buttress pier + pinnacle spire
             addPart(new THREE.BoxGeometry(0.042, 0.38, 0.042), ndTrimMat, side * 0.24, 0.19, bz);
             addPart(new THREE.ConeGeometry(0.026, 0.08, 4), ndTrimMat, side * 0.24, 0.42, bz, 0, Math.PI / 4, 0);
-            // Upper & lower flyers arching into the nave wall
             addPart(new THREE.BoxGeometry(0.11, 0.022, 0.026), ndStoneMat, side * 0.195, 0.37, bz, 0, 0, -side * 0.46);
             addPart(new THREE.BoxGeometry(0.11, 0.020, 0.026), ndStoneMat, side * 0.195, 0.27, bz, 0, 0, -side * 0.46);
           }
         }
 
-        // 6. Iconic Viollet-le-Duc Octagonal Crossing Spire (Flèche, reaches ~1.10)
         addPart(new THREE.CylinderGeometry(0.036, 0.046, 0.12, 8), ndRoofMat, 0, 0.72, 0.06);
         addPart(new THREE.CylinderGeometry(0.004, 0.036, 0.36, 8), brassMat, 0, 0.95, 0.06);
       }
@@ -1468,7 +1424,6 @@
       addNotreDame(0.82, 0.78, -0.52);
 
       sceneBatcher.build(parisGroup, true, true);
-
       // ==========================================
       // 4. SNOW PARTICLES
       // ==========================================
@@ -1522,6 +1477,7 @@
 
       const snowSystem = new THREE.Points(snowGeom, snowParticleMat);
       globeGroup.add(snowSystem);
+
       // ==========================================
       // ROTATING PLAYLIST & SHAKE CONTROLLER
       // ==========================================
@@ -1530,14 +1486,38 @@
       const uploadText = document.getElementById('upload-text');
       const bgMusic = document.getElementById('bg-music');
 
-      let playlist = [
-        { name: 'Paris is magic', url: 'audio/Paris_is_magic.mp3' },
-        { name: 'Paris sera toujours Paris', url: 'audio/Paris_sera_toujours_Paris.mp3' },
-        { name: 'Il est cinq heures Paris s\'eveille', url: 'audio/Il_est_cinq_heures_Paris_s_eveille.mp3' },
-        { name: 'Paname rend fou', url: 'audio/Paname_rend_fou.mp3' },
-        { name: 'Paris Tropical', url: 'audio/Paris_Tropical.mp3' },
-        { name: 'Paris', url: 'audio/Paris.mp3' }
-      ];
+      const playlists = {
+        paris: [
+          { name: 'Paris is magic', url: 'audio/Paris_is_magic.mp3' },
+          { name: 'Paris sera toujours Paris', url: 'audio/Paris_sera_toujours_Paris.mp3' },
+          { name: 'Il est cinq heures Paris s\'eveille', url: 'audio/Il_est_cinq_heures_Paris_s_eveille.mp3' },
+          { name: 'Paname rend fou', url: 'audio/Paname_rend_fou.mp3' },
+          { name: 'Paris Tropical', url: 'audio/Paris_Tropical.mp3' },
+          { name: 'Paris', url: 'audio/Paris.mp3' }
+        ],
+        soul: [
+          // Direct FMA CDN MP3 streams from the Soul-RnB genre page (replace or add more direct .mp3 URLs from FMA)
+          { name: 'Autumn Is the Time to Let Go', url: 'https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ujGYeakj8krgyyerzd00UpVFwVmI4UBXulh1HnW0.mp3' },
+          { name: 'Revolving Evolving', url: 'https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/qyGTLKHJrERXSurvFwgr8rvKobZXMHF9skxfqcn3.mp3' },
+          { name: 'Time Runs Like The Thames', url: 'https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/WsDpH12NW9C3P3w4VPcUwVRVLS5rPqsuX3iXQwJt.mp3' },
+          { name: 'Karmic Flames', url: 'https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/bO8CW7Mk08Q1Go5iP9FV38zvXLiLivSsiajxEtqK.mp3' },
+          { name: 'Happy Soul', url: 'https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/JfdtxXIxOlJRQQji59kCXVlySSR09mefDuUv26dG.mp3' },
+          { name: 'Carrying the Load', url: 'https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/QJNqU39DPXvYxHr2Kbch02poZnSws8b5hpzyhxNT.mp3' },
+          { name: 'Soul Agent', url: 'https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/NtKfDHFVC1jh3oKKyCunko33JrKeXp8pDZT565qq.mp3' },
+          { name: 'Soul Spots', url: 'https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/OZPbeiuWJIuYzOeRW7c4lFjkVje7A5xkEFq6CQqa.mp3' },
+          { name: 'Soul Drop', url: 'https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/YKwkDMBwyQK5pHkmH4qUw1rjFQs72WIW2d3JGlbA.mp3' },
+          { name: 'Do You Remember', url: 'https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Hrgcjs2UIvGK7VGOOAPqqCNyoBk6R9LnfLHrkX7Y.mp3' },
+          { name: 'Knowing This', url: 'https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/KRvOPRkunKQrjWpOT6pagnaaowjYM8usmlMW1CFa.mp3' }
+        ],
+        local: []
+      };
+      
+      'https://archive.org/advancedsearch.php?q=mediatype:audio+AND+(subject:soul+OR+subject:rnb+OR+subject:funk)&fl[]=identifier,title,creator&rows=10&output=json';
+
+
+      let activePlaylistKey = 'paris';
+      let playlist = playlists.paris;
+
 
       let failedAttempts = 0;
       bgMusic.addEventListener('error', () => {
@@ -1555,6 +1535,9 @@
       let shuffleBag = [];
       let isDancing = false;
       let shakeBurst = 0;
+      let playRequestId = 0;
+      let audioUnlocked = false;
+      let lastShakeTrigger = 0;
 
       function refillShuffleBag(excludeIndex = -1) {
         shuffleBag = [];
@@ -1626,8 +1609,6 @@
         }
       }
 
-      let playRequestId = 0;
-
       function playNextTrack(impulse = 1.0) {
         const reqId = ++playRequestId;
         autoPlayEnabled = true;
@@ -1665,7 +1646,7 @@
           }
         });
       }
-      
+
       function resumeOrPlayNextTrack(impulse = 1.0) {
         autoPlayEnabled = true;
         audioUnlocked = true;
@@ -1706,7 +1687,6 @@
         shakeBurst = 0;
         updateUploadLabel();
 
-        // Continuous auto-play stays active across all songs
         if (autoPlayEnabled) {
           setTimeout(() => {
             if (autoPlayEnabled && !isDancing) playNextTrack(1.0);
@@ -1720,12 +1700,12 @@
 
       shakeBtn.addEventListener('click', () => playNextTrack(1.0));
 
-      // Jukebox button strictly controls Play / Pause (cancels any in-flight play request immediately)
       jukeboxBtn.addEventListener('click', () => {
         if (!isDancing) {
           resumeOrPlayNextTrack(0.85);
         } else {
           playRequestId++;
+          lastShakeTrigger = performance.now();
           isDancing = false;
           bgMusic.pause();
           shakeBurst = 0;
@@ -1734,6 +1714,7 @@
       });
 
       stopBtn.addEventListener('click', () => {
+        playRequestId++;
         autoPlayEnabled = false;
         bgMusic.pause();
         isDancing = false;
@@ -1746,37 +1727,89 @@
         triggerFireworkFinale();
       });
 
+      const playlistBtn = document.getElementById('upload-label');
+      const playlistMenu = document.getElementById('playlist-menu');
+      const playlistOptions = document.querySelectorAll('.playlist-option');
+
+      function setSelectedPlaylistOption(key) {
+        activePlaylistKey = key;
+        playlistOptions.forEach((btn) => {
+          const btnKey = btn.dataset.playlist;
+          const isSel = btnKey === key;
+          btn.classList.toggle('selected', isSel);
+          btn.lastElementChild.textContent = btnKey === 'local' ? '📁' : (isSel ? '✓' : '');
+        });
+      }
+
+      playlistBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = playlistMenu.classList.toggle('open');
+        playlistBtn.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      // Close menu when tapping outside
+      window.addEventListener('pointerdown', (e) => {
+        if (!e.target.closest('#playlist-wrapper')) {
+          playlistMenu.classList.remove('open');
+          playlistBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      playlistOptions.forEach((opt) => {
+        opt.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const key = opt.dataset.playlist;
+          playlistMenu.classList.remove('open');
+          playlistBtn.setAttribute('aria-expanded', 'false');
+
+          // 3rd option: open the phone's file picker for local MP3s
+          if (key === 'local') {
+            audioUpload.click();
+            return;
+          }
+
+          if (!playlists[key] || playlists[key].length === 0) return;
+
+          setSelectedPlaylistOption(key);
+          playlist = playlists[key];
+          shuffleBag = [];
+          currentTrackIndex = -1;
+          nextTrackIndex = drawNextFromBag(-1);
+          playNextTrack(1.0);
+        });
+      });
+
       audioUpload.addEventListener('change', (e) => {
         const files = e.target.files;
         if (!files || files.length === 0) return;
 
-        for (let i = 0; i < playlist.length; i++) {
-          if (playlist[i].url.startsWith('blob:')) {
-            URL.revokeObjectURL(playlist[i].url);
+        for (let i = 0; i < playlists.local.length; i++) {
+          if (playlists.local[i].url.startsWith('blob:')) {
+            URL.revokeObjectURL(playlists.local[i].url);
           }
         }
 
-        playlist = [];
+        playlists.local = [];
         for (let i = 0; i < files.length; i++) {
           const f = files[i];
-          playlist.push({ name: f.name, url: URL.createObjectURL(f) });
+          playlists.local.push({ name: f.name, url: URL.createObjectURL(f) });
         }
+
+        setSelectedPlaylistOption('local');
+        playlist = playlists.local;
         shuffleBag = [];
         currentTrackIndex = -1;
         nextTrackIndex = drawNextFromBag(-1);
         playNextTrack(1.0);
       });
-
+      
       // Pointer / Touch Drag Shake Detection
       let isPointerDown = false;
       let lastPointerX = 0;
       let lastPointerY = 0;
       let lastPointerTime = 0;
-      let lastShakeTrigger = 0;
-      let audioUnlocked = false;
 
       function unlockAudioAndMotion() {
-          // 1. Unlock HTML5 Audio on first user tap so phone-shake can start music later
         if (!audioUnlocked) {
           audioUnlocked = true;
           bgMusic.muted = true;
@@ -1787,7 +1820,6 @@
             bgMusic.muted = false;
           });
         }
-        // 2. Request iOS 13+ Motion Sensor Permission (must be inside click or touchend)
         enablePhoneShake();
       }
 
@@ -1819,7 +1851,6 @@
           activePointerId = null;
           return;
         }
-        // If a second finger touches down (pinch-to-zoom), cancel drag-shake!
         if (isPointerDown) {
           isPointerDown = false;
           startedOnBackground = false;
@@ -1849,7 +1880,6 @@
         activePointerId = null;
         if (!startedOnBackground || e.target.closest('#ui-panel')) return;
 
-        // Toggle both the title badge and buttons on a clean single-finger tap (< 6px drag)
         const moveDist = Math.hypot(e.clientX - downX, e.clientY - downY);
         if (moveDist < 6) {
           const show = !uiPanel.classList.contains('visible');
@@ -1865,66 +1895,60 @@
       });
 
       window.addEventListener('pointermove', (e) => {
-          if (!isPointerDown || e.pointerId !== activePointerId) return;
-          const now = performance.now();
-          const dt = Math.max(8, now - lastPointerTime);
-          const dx = e.clientX - lastPointerX;
-          const dy = e.clientY - lastPointerY;
-          const speed = Math.hypot(dx, dy) / dt;
+        if (!isPointerDown || e.pointerId !== activePointerId) return;
+        const now = performance.now();
+        const dt = Math.max(8, now - lastPointerTime);
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        const speed = Math.hypot(dx, dy) / dt;
 
-          // Detect rapid back-and-forth shaking (direction reversals) vs. smooth camera orbiting
-          const dirX = Math.sign(dx);
-          const dirY = Math.sign(dy);
-          if ((dirX !== 0 && dirX !== lastDirX && Math.abs(dx) > 6) ||
-              (dirY !== 0 && dirY !== lastDirY && Math.abs(dy) > 6)) {
-            reversals++;
-            lastDirX = dirX;
-            lastDirY = dirY;
+        const dirX = Math.sign(dx);
+        const dirY = Math.sign(dy);
+        if ((dirX !== 0 && dirX !== lastDirX && Math.abs(dx) > 6) ||
+            (dirY !== 0 && dirY !== lastDirY && Math.abs(dy) > 6)) {
+          reversals++;
+          lastDirX = dirX;
+          lastDirY = dirY;
+        }
+
+        if (speed > 1.85 && reversals >= 2 && now - lastShakeTrigger > 900) {
+          lastShakeTrigger = now;
+          reversals = 0;
+          const strength = Math.min(1.0, (speed - 1.2) / 2.5);
+
+          const currentlyPlaying = isDancing && !bgMusic.paused && !bgMusic.ended;
+          if (currentlyPlaying) {
+            swirlSnow(Math.max(0.65, strength));
+          } else {
+            resumeOrPlayNextTrack(Math.max(0.65, strength));
           }
+        }
 
-          if (speed > 1.85 && reversals >= 2 && now - lastShakeTrigger > 900) {
-            lastShakeTrigger = now;
-            reversals = 0;
-            const strength = Math.min(1.0, (speed - 1.2) / 2.5);
-
-            // If music is already playing, ONLY swirl the snow without restarting/skipping!
-            const currentlyPlaying = isDancing && !bgMusic.paused && !bgMusic.ended;
-            if (currentlyPlaying) {
-              swirlSnow(Math.max(0.65, strength));
-            } else {
-              resumeOrPlayNextTrack(Math.max(0.65, strength));
-            }
-          }
-
-          lastPointerX = e.clientX;
-          lastPointerY = e.clientY;
-          lastPointerTime = now;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        lastPointerTime = now;
       });
 
       // ==========================================
       // TUNABLE PHYSICS PARAMETERS
       // ==========================================
-      const SNOW_SLOSH_SPEED = 4.2; // <-- Tune this! (e.g. 2.5 = thick/slow, 4.2 = snappy, 6.0 = very fast)
+      const SNOW_SLOSH_SPEED = 4.2;
 
-      // Physical X/Z Mobile Phone Physics (Static Gravity Tilt + Dynamic Shake)
       let motionEnabled = false;
       let gravX = 0, gravY = -6.9, gravZ = 6.9;
       let hasGravInit = false;
 
-      // Dynamic shake impulses (X = Left/Right, Z = Front/Back only)
       let phoneImpulseX = 0;
       let phoneImpulseZ = 0;
       let shakeTiltX = 0;
       let shakeTiltZ = 0;
 
-      // Gravity-based static tilt angles
       let staticTiltX = 0;
       let staticTiltZ = 0;
       let gravityDriftX = 0;
       let gravityDriftZ = 0;
 
       function handleDeviceMotion(e) {
-        // Only respond to gravity tilt and phone shakes when paused/idle
         const isCurrentlyPlaying = isDancing && !bgMusic.paused && !bgMusic.ended;
         if (isCurrentlyPlaying) {
           phoneImpulseX = 0;
@@ -1941,7 +1965,6 @@
         let ax = 0, az = 0;
         const rawGrav = e.accelerationIncludingGravity;
 
-        // 1. Update low-pass gravity vector for static phone tilt (X and Z axes)
         if (rawGrav && rawGrav.x !== null) {
           if (!hasGravInit) {
             gravX = rawGrav.x;
@@ -1955,17 +1978,14 @@
             gravZ = alpha * gravZ + (1 - alpha) * rawGrav.z;
           }
 
-          // Map gravity to static globe tilt on Z (left/right) and X (front/back)
           staticTiltZ = THREE.MathUtils.clamp(-(gravX / 9.81) * 0.72, -0.58, 0.58);
           const neutralZ = -5.5;
           staticTiltX = THREE.MathUtils.clamp(((gravZ - neutralZ) / 9.81) * 0.72, -0.52, 0.52);
 
-          // Downhill snow drift along X and Z when holding phone tilted
           gravityDriftX = THREE.MathUtils.clamp(gravX / 9.81, -0.8, 0.8);
           gravityDriftZ = THREE.MathUtils.clamp((gravZ - neutralZ) / 9.81, -0.8, 0.8);
         }
 
-        // 2. Extract linear acceleration strictly on X and Z axes (Y axis ignored)
         if (e.acceleration && e.acceleration.x !== null) {
           ax = e.acceleration.x;
           az = e.acceleration.z;
@@ -1982,7 +2002,6 @@
 
         if (ax === 0 && az === 0) return;
 
-        // Dynamic shake impulses & tilt on X (Left/Right) and Z (Front/Back)
         phoneImpulseX = THREE.MathUtils.clamp(phoneImpulseX + ax * 0.18, -4.5, 4.5);
         shakeTiltZ = THREE.MathUtils.clamp(-ax * 0.055, -0.45, 0.45);
 
@@ -2008,8 +2027,6 @@
           window.addEventListener('devicemotion', handleDeviceMotion, { passive: true });
         }
       }
-
-
       // ==========================================
       // MINIATURE 3D FIREWORKS & FINALE SYSTEM
       // ==========================================
@@ -2025,15 +2042,6 @@
         [0x0055ff, 0x00ccff, 0x00e639, 0xffd500, 0xff0044],
         [0xff0033, 0x9900ff, 0x0044ff, 0x00dd55, 0xffbb00]
       ];
-      /*
-      const fireworkColors = new Array(0xfbbf24, 0xfef08a, 0xf59e0b, 0x38bdf8, 0xf8fafc);
-      const fireworkColors = [
-        [0xfbbf24, 0xfef08a, 0xf59e0b, 0xf8fafc, 0x38bdf8],
-        [0xfde68a, 0xd97706, 0xfffbeb, 0xfb7185, 0x60a5fa],
-        [0xfbbf24, 0x38bdf8, 0xfef3c7, 0xf43f5e, 0xe2e8f0],
-        [0xf59e0b, 0xfef08a, 0x93c5fd, 0xfda4af, 0xffffff]
-      ];
-       */
 
       const tmpFwColor = new THREE.Color();
 
@@ -2137,7 +2145,6 @@
         bannerGroup.visible = false;
         globeGroup.add(bannerGroup);
 
-        // Material 0: Luminous champagne front/back faces (soft ivory-gold)
         const faceChampagneMat = new THREE.MeshStandardMaterial({
           color: 0xfef9c3,
           emissive: 0xfde68a,
@@ -2148,7 +2155,6 @@
           opacity: 0
         });
 
-        // Material 1: Warm champagne-bronze extruded sides & bevels for crisp 3D depth
         const sideChampagneMat = new THREE.MeshStandardMaterial({
           color: 0xd97706,
           emissive: 0x78350f,
@@ -2162,7 +2168,7 @@
         bannerGroup.userData.mats = new Array(faceChampagneMat, sideChampagneMat);
 
         const fontLoader = new FontLoader();
-        const fontUrl = 'https://unpkg.com' + '/three@0.160.0/examples/fonts/gentilis_bold.typeface.json';
+        const fontUrl = 'https://unpkg.com/three@0.160.0/examples/fonts/gentilis_bold.typeface.json';
         fontLoader.load(
           fontUrl,
           (font) => {
@@ -2208,7 +2214,6 @@
       const birthdayBanner = createBirthdayBanner();
       let bannerVisible = false;
       let bannerFade = 0;
-      
       // ==========================================
       // 5. ANIMATION LOOP (ZERO-ALLOCATION)
       // ==========================================
@@ -2222,13 +2227,14 @@
 
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
-          clock.getDelta(); // Discard accumulated background time so animations don't jump
+          clock.getDelta();
         }
       });
 
       function animate() {
         requestAnimationFrame(animate);
         if (document.hidden) return;
+
         const dt = Math.min(clock.getDelta(), 0.05);
         const elapsed = clock.getElapsedTime();
 
@@ -2238,7 +2244,7 @@
 
         const playing = isDancing && !bgMusic.paused && !bgMusic.ended;
 
-        // Smoothly decay dynamic X/Z shake impulses (while preserving static gravity tilt when paused)
+        // Smoothly decay dynamic X/Z shake impulses
         phoneImpulseX *= Math.pow(0.06, dt);
         phoneImpulseZ *= Math.pow(0.06, dt);
         shakeTiltX *= Math.pow(0.14, dt);
@@ -2247,7 +2253,7 @@
         const combinedTiltZ = THREE.MathUtils.clamp(staticTiltZ + shakeTiltZ, -0.68, 0.68);
         const combinedTiltX = THREE.MathUtils.clamp(staticTiltX + shakeTiltX, -0.62, 0.62);
 
-        // 1. Expressive Dancing Choreography (when playing) vs. Phone Tilt (when paused)
+        // 1. Expressive Dancing Choreography vs. Smooth Return to Rest
         if (playing) {
           if (!isSpinning) {
             nextSpinTimer -= dt;
@@ -2272,7 +2278,6 @@
             }
           }
 
-          // Pure choreography while playing (no phone tilt applied here)
           globeGroup.rotation.z = Math.sin(elapsed * 3.8) * 0.085 + Math.sin(elapsed * 19) * 0.014;
           globeGroup.rotation.x = Math.cos(elapsed * 2.9) * 0.065 + Math.cos(elapsed * 23) * 0.011;
           globeGroup.position.y = Math.abs(Math.sin(elapsed * 3.8)) * 0.045;
@@ -2294,7 +2299,6 @@
           spinProgress = 0;
           nextSpinTimer = 4.0;
 
-          // Follow static gravity tilt & dynamic shake tilt ONLY while paused
           const tiltLerp = Math.min(1, dt * 10);
           globeGroup.rotation.z += (combinedTiltZ - globeGroup.rotation.z) * tiltLerp;
           globeGroup.rotation.x += (combinedTiltX - globeGroup.rotation.x) * tiltLerp;
@@ -2306,7 +2310,6 @@
             const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
             globeGroup.rotation.y = BASE_ROT_Y - ease * Math.PI * 2;
           } else {
-            // Smoothly ease Y-rotation back to BASE_ROT_Y instead of snapping
             const angleDiff = Math.atan2(
               Math.sin(BASE_ROT_Y - globeGroup.rotation.y),
               Math.cos(BASE_ROT_Y - globeGroup.rotation.y)
@@ -2334,15 +2337,14 @@
         sparkleInstanced.instanceMatrix.needsUpdate = true;
         if (sparkleInstanced.instanceColor) sparkleInstanced.instanceColor.needsUpdate = true;
 
-        // 4. Snowflake Physics (Strictly X/Z movement when paused, controlled by SNOW_SLOSH_SPEED)
+        // 4. Snowflake Physics (Aligned with globeGroup's 180° Y-rotation)
         const posAttr = snowGeom.attributes.position;
         const arr = posAttr.array;
         let anySnowFalling = false;
         const hasPhoneMotion = !playing && (Math.abs(phoneImpulseX) + Math.abs(phoneImpulseZ)) > 0.04;
         const hasStaticTilt = !playing && (Math.abs(gravityDriftX) + Math.abs(gravityDriftZ)) > 0.12;
         let highSnowCount = 0;
-        //const TOP_TRIGGER_Y = GROUND_Y + 2.68; // Exact height of the Eiffel Tower's top observation deck (y = 1.06)
-        const TOP_TRIGGER_Y = GROUND_Y + 1.48; // Exact height of the Eiffel Tower's second observation deck (y = -0.14)
+        const TOP_TRIGGER_Y = GROUND_Y + 1.48;
 
         for (let i = 0; i < SNOW_COUNT; i++) {
           const idx = i * 3;
@@ -2351,14 +2353,12 @@
           let z = arr[idx + 2];
           const v = snowVelocities[i];
 
-          // Change this check so static tilt only drifts snow while it is already airborne:
           if (!playing && y <= MIN_Y + 0.002 && shakeBurst <= 0.01 && !hasPhoneMotion) {
             continue;
           }
 
           anySnowFalling = true;
 
-          // Negate X/Z impulses & drift to match globeGroup's 180° Y-rotation
           if (hasPhoneMotion) {
             const liftFactor = 0.85 + (i % 5) * 0.08;
             v.vx += -phoneImpulseX * SNOW_SLOSH_SPEED * liftFactor * dt;
@@ -2372,7 +2372,6 @@
             }
           }
 
-          // Continuous X/Z downhill pull only while airborne (above y = MIN_Y + 0.04)
           if (hasStaticTilt && y > MIN_Y + 0.04) {
             v.vx += -gravityDriftX * (SNOW_SLOSH_SPEED * 0.18) * dt;
             v.vz += -gravityDriftZ * (SNOW_SLOSH_SPEED * 0.18) * dt;
@@ -2385,7 +2384,6 @@
             v.vy += shakeBurst * 1.3 * dt;
           }
 
-          // Gravity & fluid drag
           v.vy -= 0.58 * dt;
           v.vx *= 0.935;
           v.vz *= 0.935;
@@ -2397,7 +2395,6 @@
           y += v.vy * dt;
           z += (v.vz + Math.cos(elapsed * 1.6 + v.driftPhase) * 0.22) * dt;
 
-          // Keep strictly inside spherical glass dome without ratcheting y upward
           const distSq = x * x + y * y + z * z;
           if (distSq > MAX_R * MAX_R) {
             if (y < 0) {
@@ -2416,7 +2413,6 @@
               y *= scale;
               z *= scale;
               v.vx *= -0.35;
-              // Always ensure downward velocity after hitting the glass ceiling
               v.vy = -Math.abs(v.vy) * 0.25 - 0.12;
               v.vz *= -0.35;
             }
@@ -2454,8 +2450,7 @@
         if (anySnowFalling) {
           posAttr.needsUpdate = true;
         }
-
-        // Resume or start playback ONLY when actively shaking the phone (hasPhoneMotion)
+        // Only trigger snow-lift auto-play when actively shaking the phone
         if (!playing && hasPhoneMotion && highSnowCount >= SNOW_COUNT * 1) {
           const now = performance.now();
           if (now - lastShakeTrigger > 1400) {
@@ -2561,7 +2556,6 @@
         const finaleActive = finaleQueue > 0 || fireworks.length > 0;
         const useZoomedCam = playing || finaleActive;
 
-        // Reset manual zoom override only when switching between resting and playing modes
         if (useZoomedCam !== lastAutoCamMode) {
           userManualZoom = false;
           lastAutoCamMode = useZoomedCam;
@@ -2585,3 +2579,4 @@
     </script>
   </body>
   </html>
+
